@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hux/hux.dart';
+import '../../widgets/hux_date_picker.dart';
+import '../../components/buttons/hux_button.dart';
+import 'hux_input.dart';
 
 /// HuxDateInput is a specialized text input component for date input
 /// with automatic formatting, validation, and calendar picker integration.
@@ -293,13 +295,16 @@ class _HuxDateInputState extends State<HuxDateInput> {
       errorText: effectiveErrorText,
       helperText: effectiveErrorText == null ? effectiveHelperText : null,
       suffixIcon: widget.showCalendarIcon ? _buildCalendarIcon(context) : null,
+      // Fit the 28px calendar button inside HuxInput's icon slot
+      iconSize: 28,
       maxLines: 1,
       minLines: 1,
-      enabled: widget.enabled && widget.allowManualInput,
+      enabled: widget.enabled,
+      readOnly: !widget.allowManualInput,
       onChanged: _handleTextChanged,
       onSubmitted: _handleSubmitted,
       validator: (_) => _validateDate(_selectedDate),
-      autoValidateMode: widget.autovalidateMode,
+      autovalidateMode: widget.autovalidateMode,
       inputFormatters: [
         if (widget.format != null)
           FilteringTextInputFormatter.allow(RegExp(r'[0-9/\-\.]')),
