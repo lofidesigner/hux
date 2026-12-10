@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../theme/hux_tokens.dart';
 import '../buttons/hux_button.dart';
 import '../tooltip/hux_tooltip.dart';
+import '../../theme/hux_spacing.dart';
 
 class _CloseCurrentTabIntent extends Intent {
   const _CloseCurrentTabIntent();
@@ -794,14 +795,14 @@ class _HuxTabViewState extends State<HuxTabView> with TickerProviderStateMixin {
         child: Material(
           color: Colors.transparent,
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(12),
-            topRight: Radius.circular(12),
+            topLeft: Radius.circular(HuxRadius.xl),
+            topRight: Radius.circular(HuxRadius.xl),
           ),
           child: InkWell(
             onTap: () => _switchToTab(index),
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(12),
-              topRight: Radius.circular(12),
+              topLeft: Radius.circular(HuxRadius.xl),
+              topRight: Radius.circular(HuxRadius.xl),
             ),
             hoverColor: Colors.transparent,
             highlightColor: Colors.transparent,
@@ -829,10 +830,10 @@ class _HuxTabViewState extends State<HuxTabView> with TickerProviderStateMixin {
                   )
                 : ClipRRect(
                     borderRadius: widget.variant == HuxTabViewVariant.pill
-                        ? BorderRadius.circular(16)
+                        ? BorderRadius.circular(HuxRadius.xxl)
                         : const BorderRadius.only(
-                            topLeft: Radius.circular(12),
-                            topRight: Radius.circular(12),
+                            topLeft: Radius.circular(HuxRadius.xl),
+                            topRight: Radius.circular(HuxRadius.xl),
                           ),
                     child: tabContent,
                   ),
@@ -965,7 +966,7 @@ class _HuxTabViewState extends State<HuxTabView> with TickerProviderStateMixin {
           : isHovered
               ? HuxTokens.tabHoverBackground(context)
               : Colors.transparent,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(HuxRadius.xxl),
       border: Border.all(
         color: isActive ? HuxTokens.tabBorder(context) : Colors.transparent,
         width: 1,

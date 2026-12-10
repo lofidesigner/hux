@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/hux_tokens.dart';
 import '../../utils/hux_wcag.dart';
+import '../../theme/hux_spacing.dart';
 
 /// HuxButton is a customizable button component
 ///
@@ -163,7 +164,7 @@ class HuxButton extends StatelessWidget {
         (Set<WidgetState> states) {
           final isFocused = states.contains(WidgetState.focused);
           return RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(HuxRadius.lg),
             side: isFocused
                 ? BorderSide(
                     color: focusColor,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cristalyse/cristalyse.dart';
 import '../theme/hux_tokens.dart';
+import '../theme/hux_spacing.dart';
 
 /// Chart types supported by HuxChart
 enum HuxChartType {
@@ -85,7 +86,7 @@ class HuxChart extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(HuxRadius.xl),
         border: Border.all(
           color: HuxTokens.borderPrimary(context),
         ),
@@ -205,7 +206,7 @@ class HuxChart extends StatelessWidget {
       }
 
       return ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(HuxRadius.md),
         child: chart.build(),
       );
     } catch (e) {

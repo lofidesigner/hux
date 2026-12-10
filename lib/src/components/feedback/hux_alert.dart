@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../theme/hux_tokens.dart';
+import '../../theme/hux_spacing.dart';
 
 /// HuxAlert is a feedback message component that follows the Hux design system
 /// with consistent styling, borders, and semantic color tokens.
@@ -59,7 +60,7 @@ class HuxAlert extends StatelessWidget {
           color: _getBorderColor(context),
           width: 1, // Consistent with Hux border width
         ),
-        borderRadius: BorderRadius.circular(12), // Consistent with Hux cards
+        borderRadius: BorderRadius.circular(HuxRadius.xl), // Consistent with Hux cards
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,7 +104,7 @@ class HuxAlert extends StatelessWidget {
               color: Colors.transparent,
               child: InkWell(
                 onTap: onDismiss,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(HuxRadius.md),
                 child: Padding(
                   padding: const EdgeInsets.all(4),
                   child: Icon(
@@ -123,12 +124,11 @@ class HuxAlert extends StatelessWidget {
   Color _getBackgroundColor(BuildContext context) {
     switch (variant) {
       case HuxAlertVariant.info:
-        return HuxTokens.surfaceSecondary(context);
+        return HuxTokens.surfaceInfo(context);
       case HuxAlertVariant.success:
         return HuxTokens.surfaceSuccess(context);
       case HuxAlertVariant.warning:
-        return const Color(0xFFF59E0B)
-            .withValues(alpha: 0.1); // Amber background
+        return HuxTokens.surfaceWarning(context);
       case HuxAlertVariant.error:
         return HuxTokens.surfaceDestructive(context);
     }
@@ -137,11 +137,11 @@ class HuxAlert extends StatelessWidget {
   Color _getBorderColor(BuildContext context) {
     switch (variant) {
       case HuxAlertVariant.info:
-        return HuxTokens.borderSecondary(context);
+        return HuxTokens.info(context);
       case HuxAlertVariant.success:
         return HuxTokens.borderSecondary(context);
       case HuxAlertVariant.warning:
-        return const Color(0xFFF59E0B); // Amber border
+        return HuxTokens.warning(context);
       case HuxAlertVariant.error:
         return HuxTokens.borderSecondary(context);
     }
@@ -150,11 +150,11 @@ class HuxAlert extends StatelessWidget {
   Color _getTextColor(BuildContext context) {
     switch (variant) {
       case HuxAlertVariant.info:
-        return HuxTokens.textPrimary(context);
+        return HuxTokens.textInfo(context);
       case HuxAlertVariant.success:
         return HuxTokens.textSuccess(context);
       case HuxAlertVariant.warning:
-        return const Color(0xFFF59E0B); // Amber text
+        return HuxTokens.textWarning(context);
       case HuxAlertVariant.error:
         return HuxTokens.textDestructive(context);
     }
@@ -167,7 +167,7 @@ class HuxAlert extends StatelessWidget {
       case HuxAlertVariant.success:
         return HuxTokens.textSuccess(context);
       case HuxAlertVariant.warning:
-        return const Color(0xFFF59E0B); // Amber icon
+        return HuxTokens.textWarning(context);
       case HuxAlertVariant.error:
         return HuxTokens.textDestructive(context);
     }
@@ -189,7 +189,7 @@ class HuxAlert extends StatelessWidget {
 
 /// Alert variant types following Hux design patterns
 enum HuxAlertVariant {
-  /// Informational alert with blue accent
+  /// Informational alert with a neutral accent
   info,
 
   /// Success alert with green accent

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/hux_tokens.dart';
 import '../../utils/hux_wcag.dart';
+import '../../theme/hux_spacing.dart';
 
 /// HuxBadge is a small notification indicator component that displays text or
 /// numbers in a clean, pill-shaped container.
@@ -48,7 +49,7 @@ class HuxBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: customColor ?? _getBackgroundColor(context),
-        borderRadius: BorderRadius.circular(10), // Consistent with Hux design
+        borderRadius: BorderRadius.circular(HuxRadius.lg), // Consistent with Hux design
         border: Border.all(
           color: _getBorderColor(context),
           width: 1,

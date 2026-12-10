@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/hux_spacing.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../theme/hux_tokens.dart';
@@ -145,7 +146,7 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
                   ),
                   decoration: BoxDecoration(
                     color: HuxTokens.surfaceElevated(context),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(HuxRadius.md),
                     border: Border.all(
                       color: HuxTokens.borderPrimary(context),
                     ),
@@ -177,7 +178,7 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
                               return null;
                             },
                           ),
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(HuxRadius.sm),
                           onTap: () => Navigator.pop(context, item.value),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
@@ -185,7 +186,7 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(HuxRadius.sm),
                               color: isSelected
                                   ? HuxTokens.primary(context).withAlpha(26)
                                   : null,

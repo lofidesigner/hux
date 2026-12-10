@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../theme/hux_tokens.dart';
 import 'hux_context_menu_item.dart';
 import 'hux_context_menu_divider.dart';
+import '../../theme/hux_spacing.dart';
 
 /// HuxContextMenu wraps a child widget and displays a context menu on right-click
 ///
@@ -157,7 +158,7 @@ class _HuxContextMenuContent extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: HuxTokens.surfacePrimary(context),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(HuxRadius.xl),
         border: Border.all(
           color: HuxTokens.borderPrimary(context),
           width: 1,
@@ -216,7 +217,7 @@ class _HuxContextMenuItemWrapper extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: item.isDisabled ? null : onItemTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(HuxRadius.md),
         hoverColor: HuxTokens.surfaceHover(context),
         splashFactory: NoSplash.splashFactory, // Remove ripple effect
         child: Container(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/hux_spacing.dart';
 import '../../theme/hux_tokens.dart';
 
 /// Shared building blocks for Hux form fields.
@@ -145,7 +146,7 @@ class HuxField extends StatelessWidget {
 /// Border and fill styling shared by Hux text fields.
 abstract final class HuxFieldStyle {
   /// Corner radius of Hux fields.
-  static const double radius = 8;
+  static const double radius = HuxRadius.md;
 
   /// Font size of text typed into Hux fields.
   static const double fontSize = 14;

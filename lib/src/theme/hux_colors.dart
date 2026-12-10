@@ -50,6 +50,15 @@ class HuxColors {
   /// Green with 60% opacity for success backgrounds
   static const Color green60 = Color(0x99166534); // 60% green
 
+  /// Warning color for text and icons on light backgrounds (amber 700)
+  static const Color amber = Color(0xFFB45309);
+
+  /// Lighter amber for warning borders and text on dark backgrounds
+  static const Color amberLight = Color(0xFFF59E0B);
+
+  /// Amber with 10% opacity for subtle warning backgrounds
+  static const Color amber10 = Color(0x1AF59E0B); // 10% amberLight
+
   // Essential preset colors for primary customization
   /// Preset colors available for theming
   static const Map<String, Color> presetColors = {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/hux_tokens.dart';
+import '../../theme/hux_spacing.dart';
 
 /// A navigation item component designed specifically for sidebars.
 ///
@@ -50,10 +51,10 @@ class _HuxSidebarItemState extends State<HuxSidebarItem> {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(HuxRadius.lg),
       child: InkWell(
         onTap: widget.isDisabled ? null : widget.onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(HuxRadius.lg),
         splashFactory: NoSplash.splashFactory,
         // Custom hover effect only (no press effect) - same as buttons
         overlayColor: WidgetStateProperty.resolveWith<Color?>(
@@ -69,7 +70,7 @@ class _HuxSidebarItemState extends State<HuxSidebarItem> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: _getBackgroundColor(context),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(HuxRadius.lg),
           ),
           child: Row(
             children: [
