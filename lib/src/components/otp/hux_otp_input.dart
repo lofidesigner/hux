@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../theme/hux_tokens.dart';
+import '../inputs/hux_field.dart';
 
 /// HuxOtpInput is a customizable OTP (One-Time Password) input component
 /// with consistent styling and extensive customization options.
@@ -32,6 +33,7 @@ class HuxOtpInput extends StatefulWidget {
     this.onCompleted,
     this.validator,
     this.autofocus = false,
+    this.autovalidateMode = AutovalidateMode.disabled,
     this.width,
   }) : assert(length > 0, 'length must be > 0');
 
@@ -65,6 +67,10 @@ class HuxOtpInput extends StatefulWidget {
   /// Whether to automatically focus the first field
   final bool autofocus;
 
+  /// When to run [validator]. Defaults to [AutovalidateMode.disabled], so
+  /// errors show when the enclosing [Form] is validated, like `HuxInput`.
+  final AutovalidateMode autovalidateMode;
+
   /// Width of the OTP input container (optional, defaults to full width)
   final double? width;
 
@@ -75,6 +81,7 @@ class HuxOtpInput extends StatefulWidget {
 class _HuxOtpInputState extends State<HuxOtpInput> {
   late List<TextEditingController> _controllers;
   late List<FocusNode> _focusNodes;
+  final _fieldKey = GlobalKey<FormFieldState<String>>();
   String _currentValue = '';
   bool _isPasting = false;
   bool _hasCompleted = false;
@@ -135,6 +142,8 @@ class _HuxOtpInputState extends State<HuxOtpInput> {
 
     final wasComplete = _currentValue.length == widget.length;
     _currentValue = newValue;
+    // Lets AutovalidateMode.onUserInteraction re-validate as digits change
+    _fieldKey.currentState?.didChange(newValue);
     final isComplete = _currentValue.length == widget.length;
 
     widget.onChanged?.call(_currentValue);
@@ -210,30 +219,24 @@ class _HuxOtpInputState extends State<HuxOtpInput> {
 
   @override
   Widget build(BuildContext context) {
-    final hasError = widget.errorText != null ||
-        (widget.validator != null && widget.validator!(_currentValue) != null);
-    final errorMessage = hasError
-        ? (widget.errorText ?? widget.validator!(_currentValue) ?? '')
-        : null;
+    return FormField<String>(
+      key: _fieldKey,
+      validator: widget.validator == null
+          ? null
+          : (_) => widget.validator!(_currentValue),
+      autovalidateMode: widget.autovalidateMode,
+      enabled: widget.enabled,
+      builder: (state) {
+        final errorMessage = widget.errorText ?? state.errorText;
+        final hasError = errorMessage != null;
 
-    return SizedBox(
-      width: widget.width,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          if (widget.label != null) ...[
-            Text(
-              widget.label!,
-              style: TextStyle(
-                fontSize:
-                    Theme.of(context).textTheme.labelMedium?.fontSize ?? 12,
-                fontWeight: FontWeight.w300,
-                color: HuxTokens.textSecondary(context),
-              ),
-            ),
-            const SizedBox(height: 6),
-          ],
-          LayoutBuilder(
+        return HuxField(
+          label: widget.label,
+          helperText: widget.helperText,
+          errorText: errorMessage,
+          width: widget.width,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          child: LayoutBuilder(
             builder: (context, constraints) {
               final fieldWidth = _getFieldWidth(constraints.maxWidth);
               return Row(
@@ -242,30 +245,8 @@ class _HuxOtpInputState extends State<HuxOtpInput> {
               );
             },
           ),
-          if (widget.helperText != null && !hasError) ...[
-            const SizedBox(height: 6),
-            Text(
-              widget.helperText!,
-              style: TextStyle(
-                fontSize:
-                    Theme.of(context).textTheme.labelSmall?.fontSize ?? 11,
-                color: HuxTokens.textSecondary(context),
-              ),
-            ),
-          ],
-          if (errorMessage != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              errorMessage,
-              style: TextStyle(
-                fontSize:
-                    Theme.of(context).textTheme.labelSmall?.fontSize ?? 11,
-                color: HuxTokens.textDestructive(context),
-              ),
-            ),
-          ],
-        ],
-      ),
+        );
+      },
     );
   }
 

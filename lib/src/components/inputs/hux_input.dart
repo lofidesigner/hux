@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../theme/hux_tokens.dart';
+import 'hux_field.dart';
 
 /// HuxInput is a customizable text input component with consistent styling
 /// and extensive customization options.
@@ -31,6 +32,7 @@ class HuxInput extends StatefulWidget {
     super.key,
     this.focusNode,
     this.controller,
+    this.initialValue,
     this.label,
     this.hint,
     this.helperText,
@@ -40,14 +42,17 @@ class HuxInput extends StatefulWidget {
     this.obscureText = false,
     this.enabled = true,
     this.readOnly = false,
+    this.autofocus = false,
     this.maxLines = 1,
     this.minLines = 1,
+    this.maxLength,
     this.autovalidateMode = AutovalidateMode.disabled,
     this.inputFormatters,
     this.keyboardType,
     this.textInputAction,
     this.onChanged,
     this.onSubmitted,
+    this.onTap,
     this.validator,
     this.iconSize,
     this.width,
@@ -59,6 +64,10 @@ class HuxInput extends StatefulWidget {
 
   /// Controller for the text field
   final TextEditingController? controller;
+
+  /// Initial text when no [controller] is given. Ignored when [controller]
+  /// is set.
+  final String? initialValue;
 
   /// Label text displayed above the text field
   final String? label;
@@ -90,6 +99,16 @@ class HuxInput extends StatefulWidget {
   /// Whether the text can be edited. Unlike [enabled], a read-only field keeps
   /// its normal styling and its icons stay interactive.
   final bool readOnly;
+
+  /// Whether the field should take focus when first built.
+  final bool autofocus;
+
+  /// Maximum number of characters. Input beyond it is blocked; no counter is
+  /// shown.
+  final int? maxLength;
+
+  /// Called when the field is tapped. Useful with [readOnly] to open a picker.
+  final GestureTapCallback? onTap;
 
   /// Minimum number of lines for the text field (optional, defaults to 1)
   final int minLines;
@@ -171,24 +190,31 @@ class _HuxInputState extends State<HuxInput> {
     final outerPadding = _getIconHorizontalPadding();
     const innerPadding = 4.0;
 
-    return GestureDetector(
-      onTap: _togglePasswordVisibility,
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: innerPadding,
-          right: outerPadding,
-        ),
-        child: SizedBox(
-          width: effectiveIconSize,
-          height: effectiveIconSize,
-          child: Center(
-            child: IconTheme(
-              data: IconThemeData(
-                size: effectiveIconSize,
-                color: HuxTokens.iconSecondary(context),
-              ),
-              child: Icon(
-                _obscureText ? LucideIcons.eye : LucideIcons.eyeOff,
+    return Semantics(
+      button: true,
+      label: _obscureText ? 'Show password' : 'Hide password',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: _togglePasswordVisibility,
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: innerPadding,
+              right: outerPadding,
+            ),
+            child: SizedBox(
+              width: effectiveIconSize,
+              height: effectiveIconSize,
+              child: Center(
+                child: IconTheme(
+                  data: IconThemeData(
+                    size: effectiveIconSize,
+                    color: HuxTokens.iconSecondary(context),
+                  ),
+                  child: Icon(
+                    _obscureText ? LucideIcons.eye : LucideIcons.eyeOff,
+                  ),
+                ),
               ),
             ),
           ),
@@ -199,44 +225,45 @@ class _HuxInputState extends State<HuxInput> {
 
   @override
   Widget build(BuildContext context) {
+    final hasSuffix = _isPasswordField || widget.suffixIcon != null;
+    final iconConstraints = BoxConstraints(
+      minWidth: _getIconConstraintWidth(),
+      maxWidth: _getIconConstraintWidth(),
+    );
+
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (widget.label != null) ...[
-        Text(
-          widget.label!,
-          style: TextStyle(
-            fontSize: Theme.of(context).textTheme.labelMedium?.fontSize ?? 12,
-            fontWeight: FontWeight.w300,
-            color: HuxTokens.textSecondary(context),
-          ),
-        ),
-        const SizedBox(height: 6),
-      ],
+      if (widget.label != null) HuxFieldLabel(widget.label!),
       SizedBox(
         width: widget.width,
         child: TextFormField(
           focusNode: widget.focusNode,
           controller: widget.controller,
+          initialValue: widget.controller == null ? widget.initialValue : null,
           obscureText: _obscureText,
           enabled: widget.enabled,
           readOnly: widget.readOnly,
+          autofocus: widget.autofocus,
           maxLines: widget.maxLines,
           minLines: widget.minLines,
+          maxLength: widget.maxLength,
           inputFormatters: widget.inputFormatters,
           autovalidateMode: widget.autovalidateMode,
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           onChanged: widget.onChanged,
           onFieldSubmitted: widget.onSubmitted,
+          onTap: widget.onTap,
           validator: widget.validator,
-          style: const TextStyle(
-            fontSize: _fontSize,
-            height: _lineHeight,
-          ),
-          decoration: InputDecoration(
+          style: HuxFieldStyle.textStyle,
+          decoration: HuxFieldStyle.decoration(
+            context,
+            enabled: widget.enabled,
             isDense: true,
-            // Pinned so the platform's default density doesn't change height
-            visualDensity: VisualDensity.standard,
             hintText: widget.hint,
+            helperText: widget.helperText,
+            errorText: widget.errorText,
+            // Hide the built-in counter; maxLength still limits input
+            counterText: widget.maxLength != null ? '' : null,
             prefixIcon: widget.prefixIcon != null
                 ? _buildIcon(widget.prefixIcon!,
                     isPrefix: true, context: context)
@@ -247,67 +274,13 @@ class _HuxInputState extends State<HuxInput> {
                     ? _buildIcon(widget.suffixIcon!,
                         isPrefix: false, context: context)
                     : null),
-            prefixIconConstraints: widget.prefixIcon != null
-                ? BoxConstraints(
-                    minWidth: _getIconConstraintWidth(),
-                    maxWidth: _getIconConstraintWidth(),
-                  )
-                : null,
-            suffixIconConstraints:
-                (_isPasswordField || widget.suffixIcon != null)
-                    ? BoxConstraints(
-                        minWidth: _getIconConstraintWidth(),
-                        maxWidth: _getIconConstraintWidth(),
-                      )
-                    : null,
-            errorText: widget.errorText,
-            helperText: widget.helperText,
+            prefixIconConstraints:
+                widget.prefixIcon != null ? iconConstraints : null,
+            suffixIconConstraints: hasSuffix ? iconConstraints : null,
             contentPadding: EdgeInsets.symmetric(
               horizontal: _getHorizontalPadding(),
               vertical: _getVerticalPadding(context),
             ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(
-                color: HuxTokens.borderPrimary(context),
-              ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(
-                color: HuxTokens.borderPrimary(context),
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(
-                color: HuxTokens.primary(context).withValues(alpha: 0.5),
-                width: 1,
-              ),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(
-                color: HuxTokens.borderSecondary(context),
-              ),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(
-                color: HuxTokens.textDestructive(context),
-                width: 2,
-              ),
-            ),
-            disabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(
-                color: HuxTokens.borderSecondary(context),
-              ),
-            ),
-            filled: true,
-            fillColor: widget.enabled
-                ? HuxTokens.surfacePrimary(context)
-                : HuxTokens.surfaceSecondary(context),
           ),
         ),
       ),
@@ -360,8 +333,8 @@ class _HuxInputState extends State<HuxInput> {
     return 18; // Single consistent horizontal padding for all text fields
   }
 
-  static const double _fontSize = 14;
-  static const double _lineHeight = 1.4;
+  static const double _fontSize = HuxFieldStyle.fontSize;
+  static const double _lineHeight = HuxFieldStyle.lineHeight;
   static const double _hugVerticalPadding = 12;
 
   /// With a fixed [HuxInput.height], the vertical padding centres one line of

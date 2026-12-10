@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../theme/hux_tokens.dart';
+import 'package:flutter/services.dart';
+import 'hux_field.dart';
 
 /// HuxTextarea is a customizable multi-line text input component with consistent
 /// styling and extensive customization options.
@@ -28,14 +29,19 @@ class HuxTextarea extends StatefulWidget {
   const HuxTextarea({
     super.key,
     this.controller,
+    this.focusNode,
     this.label,
     this.hint,
     this.helperText,
     this.errorText,
     this.enabled = true,
+    this.readOnly = false,
+    this.autofocus = false,
     this.minLines = 3,
     this.maxLines = 6,
     this.maxLength,
+    this.inputFormatters,
+    this.autovalidateMode = AutovalidateMode.disabled,
     this.keyboardType,
     this.textInputAction,
     this.onChanged,
@@ -47,6 +53,9 @@ class HuxTextarea extends StatefulWidget {
 
   /// Controller for the text field
   final TextEditingController? controller;
+
+  /// Focus node for managing focus state of the text field
+  final FocusNode? focusNode;
 
   /// Label text displayed above the text field
   final String? label;
@@ -62,6 +71,19 @@ class HuxTextarea extends StatefulWidget {
 
   /// Whether the text field is enabled for input
   final bool enabled;
+
+  /// Whether the text can be edited. Unlike [enabled], a read-only field keeps
+  /// its normal styling.
+  final bool readOnly;
+
+  /// Whether the field should take focus when first built.
+  final bool autofocus;
+
+  /// Input formatters for the text field
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// When to validate the field
+  final AutovalidateMode autovalidateMode;
 
   /// Minimum number of lines for the textarea
   final int minLines;
@@ -98,27 +120,31 @@ class HuxTextarea extends StatefulWidget {
 }
 
 class _HuxTextareaState extends State<HuxTextarea> {
-  late TextEditingController _internalController;
-  bool _isInternalController = false;
+  TextEditingController? _ownedController;
+
+  TextEditingController get _controller =>
+      widget.controller ?? (_ownedController ??= TextEditingController());
 
   @override
   void initState() {
     super.initState();
-    if (widget.controller != null) {
-      _internalController = widget.controller!;
-    } else {
-      _internalController = TextEditingController();
-      _isInternalController = true;
+    _controller.addListener(_onTextChanged);
+  }
+
+  @override
+  void didUpdateWidget(HuxTextarea oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      (oldWidget.controller ?? _ownedController)
+          ?.removeListener(_onTextChanged);
+      _controller.addListener(_onTextChanged);
     }
-    _internalController.addListener(_onTextChanged);
   }
 
   @override
   void dispose() {
-    _internalController.removeListener(_onTextChanged);
-    if (_isInternalController) {
-      _internalController.dispose();
-    }
+    _controller.removeListener(_onTextChanged);
+    _ownedController?.dispose();
     super.dispose();
   }
 
@@ -133,89 +159,34 @@ class _HuxTextareaState extends State<HuxTextarea> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (widget.label != null) ...[
-          Text(
-            widget.label!,
-            style: TextStyle(
-              fontSize: Theme.of(context).textTheme.labelMedium?.fontSize ?? 12,
-              fontWeight: FontWeight.w400,
-              color: HuxTokens.textSecondary(context),
-            ),
-          ),
-          const SizedBox(height: 6),
-        ],
+        if (widget.label != null) HuxFieldLabel(widget.label!),
         SizedBox(
           width: widget.width,
           child: TextFormField(
-            controller: _internalController,
+            controller: _controller,
+            focusNode: widget.focusNode,
             enabled: widget.enabled,
+            readOnly: widget.readOnly,
+            autofocus: widget.autofocus,
             minLines: widget.minLines,
             maxLines: widget.maxLines,
             maxLength: widget.maxLength,
-            keyboardType: widget.keyboardType,
+            inputFormatters: widget.inputFormatters,
+            autovalidateMode: widget.autovalidateMode,
+            keyboardType: widget.keyboardType ?? TextInputType.multiline,
             textInputAction: widget.textInputAction,
             onChanged: widget.onChanged,
             onFieldSubmitted: widget.onSubmitted,
             validator: widget.validator,
-            style: const TextStyle(
-              fontSize: 14, // Small text size for all text fields
-              height: 1.4,
-            ),
-            decoration: InputDecoration(
+            style: HuxFieldStyle.textStyle,
+            decoration: HuxFieldStyle.decoration(
+              context,
+              enabled: widget.enabled,
               hintText: widget.hint,
+              helperText: widget.helperText,
               errorText: widget.errorText,
-              helperText: _buildHelperText(context),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: _getHorizontalPadding(),
-                vertical: _getVerticalPadding(),
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(
-                  color: HuxTokens.borderPrimary(context),
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(
-                  color: HuxTokens.borderPrimary(context),
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(
-                  color: HuxTokens.primary(context).withValues(alpha: 0.5),
-                  width: 1,
-                ),
-              ),
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(
-                  color: HuxTokens.borderSecondary(context),
-                ),
-              ),
-              focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(
-                  color: HuxTokens.textDestructive(context),
-                  width: 2,
-                ),
-              ),
-              disabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(
-                  color: HuxTokens.borderSecondary(context),
-                ),
-              ),
-              filled: true,
-              fillColor: widget.enabled
-                  ? HuxTokens.surfacePrimary(context)
-                  : HuxTokens.surfaceSecondary(context),
-              counterText: widget.showCharacterCount && widget.maxLength != null
-                  ? _buildCharacterCount(context)
-                  : widget.maxLength != null && !widget.showCharacterCount
-                      ? ''
-                      : null,
+              counterText: _buildCounterText(),
+              contentPadding: const EdgeInsets.all(_padding),
             ),
           ),
         ),
@@ -223,25 +194,13 @@ class _HuxTextareaState extends State<HuxTextarea> {
     );
   }
 
-  String? _buildHelperText(BuildContext context) {
-    if (widget.errorText != null) return null;
-    if (widget.helperText != null) return widget.helperText;
-    return null;
+  /// Shows "count / max" when enabled, hides the built-in counter otherwise.
+  String? _buildCounterText() {
+    if (widget.maxLength == null) return null;
+    if (!widget.showCharacterCount) return '';
+    return '${_controller.text.length} / ${widget.maxLength}';
   }
 
-  String? _buildCharacterCount(BuildContext context) {
-    if (!widget.showCharacterCount || widget.maxLength == null) return null;
-
-    final currentLength = _internalController.text.length;
-
-    return '$currentLength / ${widget.maxLength}';
-  }
-
-  double _getHorizontalPadding() {
-    return 12; // Compact padding for textarea (no icons, more text-focused)
-  }
-
-  double _getVerticalPadding() {
-    return 12; // Single consistent vertical padding for all text fields
-  }
+  /// Compact padding for textarea (no icons, more text-focused)
+  static const double _padding = 12;
 }

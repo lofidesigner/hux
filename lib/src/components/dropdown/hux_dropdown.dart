@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../theme/hux_tokens.dart';
 import '../../utils/hux_wcag.dart';
 import '../buttons/hux_button.dart';
+import '../inputs/hux_field.dart';
 
 /// A dropdown/select component with overlay-based options list.
 class HuxDropdown<T> extends StatefulWidget {
@@ -24,6 +25,12 @@ class HuxDropdown<T> extends StatefulWidget {
     this.enabled = true,
     this.maxHeight = 200,
     this.useItemWidgetAsValue = false,
+    this.label,
+    this.helperText,
+    this.errorText,
+    this.validator,
+    this.autovalidateMode = AutovalidateMode.disabled,
+    this.width,
   });
 
   /// List of dropdown items
@@ -56,6 +63,26 @@ class HuxDropdown<T> extends StatefulWidget {
   /// Whether to use the item widget as the value representation
   final bool useItemWidgetAsValue;
 
+  /// Label text displayed above the dropdown, matching `HuxInput`
+  final String? label;
+
+  /// Helper text displayed below the dropdown
+  final String? helperText;
+
+  /// Error text displayed below the dropdown, overrides [helperText]
+  final String? errorText;
+
+  /// Validator for use inside a [Form]. Receives the current [value].
+  final String? Function(T? value)? validator;
+
+  /// When to run [validator]. Defaults to [AutovalidateMode.disabled], so
+  /// errors show when the enclosing [Form] is validated.
+  final AutovalidateMode autovalidateMode;
+
+  /// Width of the dropdown. Defaults to hugging its content, or to the full
+  /// available width when a [label] is set.
+  final double? width;
+
   @override
   State<HuxDropdown<T>> createState() => _HuxDropdownState<T>();
 }
@@ -63,11 +90,6 @@ class HuxDropdown<T> extends StatefulWidget {
 class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
   final GlobalKey _buttonKey = GlobalKey();
   bool _isOpen = false;
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
 
   /// Returns the currently selected item, or null if no value is selected
   HuxDropdownItem<T>? _getSelectedItem() {
@@ -253,11 +275,51 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.validator == null) {
+      return _wrapField(_buildTrigger(context), widget.errorText);
+    }
+
+    return FormField<T>(
+      // Read the live value so external changes are validated too
+      validator: (_) => widget.validator!(widget.value),
+      autovalidateMode: widget.autovalidateMode,
+      enabled: widget.enabled,
+      builder: (state) => _wrapField(
+        _buildTrigger(context),
+        widget.errorText ?? state.errorText,
+      ),
+    );
+  }
+
+  /// Adds label, helper and error text when any is set.
+  Widget _wrapField(Widget trigger, String? errorText) {
+    final hasField =
+        widget.label != null || widget.helperText != null || errorText != null;
+    if (!hasField) {
+      return widget.width == null
+          ? trigger
+          : SizedBox(width: widget.width, child: trigger);
+    }
+
+    return HuxField(
+      label: widget.label,
+      helperText: widget.helperText,
+      errorText: errorText,
+      width: widget.width,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: trigger,
+    );
+  }
+
+  Widget _buildTrigger(BuildContext context) {
     return HuxButton(
       key: _buttonKey,
       onPressed: widget.enabled ? _toggleDropdown : null,
       variant: widget.variant,
       size: widget.size,
+      width: widget.width != null || widget.label != null
+          ? HuxButtonWidth.expand
+          : null,
       primaryColor: widget.primaryColor,
       child: Row(
         mainAxisSize: MainAxisSize.min,

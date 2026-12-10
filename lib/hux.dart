@@ -50,6 +50,7 @@ library;
 // Export all components
 export 'src/components/buttons/hux_button.dart';
 export 'src/components/cards/hux_card.dart';
+export 'src/components/inputs/hux_field.dart';
 export 'src/components/inputs/hux_input.dart';
 export 'src/components/inputs/hux_textarea.dart';
 export 'src/components/inputs/hux_date_input.dart';
