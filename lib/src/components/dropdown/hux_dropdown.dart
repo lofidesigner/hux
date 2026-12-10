@@ -3,6 +3,7 @@ import '../../theme/hux_spacing.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../theme/hux_tokens.dart';
+import '../../utils/hux_menu_keyboard.dart';
 import '../../utils/hux_wcag.dart';
 import '../buttons/hux_button.dart';
 import '../inputs/hux_field.dart';
@@ -131,6 +132,25 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
 
     setState(() => _isOpen = true);
 
+    // One focus node per item so arrow keys and type-ahead can move focus.
+    final itemNodes = List.generate(
+      widget.items.length,
+      (i) => FocusNode(debugLabel: 'HuxDropdown item $i'),
+    );
+    final labels = widget.items
+        .map((item) => item.child is Text ? (item.child as Text).data : null)
+        .toList();
+    final selectedIndex =
+        widget.items.indexWhere((item) => item.value == widget.value);
+
+    bool typeAhead(String character) {
+      final current = itemNodes.indexWhere((node) => node.hasFocus);
+      final match = HuxMenuKeyboard.findMatch(labels, character, current);
+      if (match < 0) return false;
+      itemNodes[match].requestFocus();
+      return true;
+    }
+
     final T? selectedValue = await showDialog<T>(
       context: context,
       barrierColor: Colors.transparent,
@@ -168,54 +188,63 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
                       ),
                     ],
                   ),
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(4),
-                    shrinkWrap: true,
-                    itemCount: widget.items.length,
-                    itemBuilder: (context, index) {
-                      final item = widget.items[index];
-                      final isSelected = item.value == widget.value;
+                  child: HuxMenuKeyboard(
+                    onTypeAhead: typeAhead,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(4),
+                      shrinkWrap: true,
+                      itemCount: widget.items.length,
+                      itemBuilder: (context, index) {
+                        final item = widget.items[index];
+                        final isSelected = item.value == widget.value;
 
-                      return Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          splashFactory: NoSplash.splashFactory,
-                          overlayColor: WidgetStateProperty.resolveWith<Color?>(
-                            (Set<WidgetState> states) {
-                              if (states.contains(WidgetState.hovered)) {
-                                return HuxTokens.surfaceHover(context);
-                              }
-                              return null;
-                            },
+                        return Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            splashFactory: NoSplash.splashFactory,
+                            overlayColor:
+                                WidgetStateProperty.resolveWith<Color?>(
+                              (Set<WidgetState> states) {
+                                if (states.contains(WidgetState.hovered) ||
+                                    states.contains(WidgetState.focused)) {
+                                  return HuxTokens.surfaceHover(context);
+                                }
+                                return null;
+                              },
+                            ),
+                            borderRadius: BorderRadius.circular(HuxRadius.sm),
+                            focusNode: itemNodes[index],
+                            autofocus: index ==
+                                (selectedIndex < 0 ? 0 : selectedIndex),
+                            onTap: () => Navigator.pop(context, item.value),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius:
+                                    BorderRadius.circular(HuxRadius.sm),
+                                color: isSelected
+                                    ? HuxTokens.primary(context).withAlpha(26)
+                                    : null,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(child: item.child),
+                                  if (isSelected)
+                                    Icon(
+                                      LucideIcons.check,
+                                      size: 16,
+                                      color: HuxTokens.primary(context),
+                                    ),
+                                ],
+                              ),
+                            ),
                           ),
-                          borderRadius: BorderRadius.circular(HuxRadius.sm),
-                          onTap: () => Navigator.pop(context, item.value),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(HuxRadius.sm),
-                              color: isSelected
-                                  ? HuxTokens.primary(context).withAlpha(26)
-                                  : null,
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(child: item.child),
-                                if (isSelected)
-                                  Icon(
-                                    LucideIcons.check,
-                                    size: 16,
-                                    color: HuxTokens.primary(context),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -224,6 +253,10 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
         );
       },
     );
+
+    for (final node in itemNodes) {
+      node.dispose();
+    }
 
     if (mounted) {
       setState(() => _isOpen = false);
@@ -323,32 +356,35 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
   }
 
   Widget _buildTrigger(BuildContext context) {
-    return HuxButton(
-      key: _buttonKey,
-      onPressed: widget._isEnabled ? _toggleDropdown : null,
-      variant: widget.variant,
-      size: widget.size,
-      width: widget.width != null || widget.label != null
-          ? HuxButtonWidth.expand
-          : null,
-      primaryColor: widget.primaryColor,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Expanded(child: _buildSelectedItem()),
-          const SizedBox(width: 8),
-          Icon(
-            _isOpen ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-            size: 16,
-            color: widget.variant == HuxButtonVariant.primary
-                ? HuxWCAG.getContrastingTextColor(
-                    backgroundColor:
-                        widget.primaryColor ?? HuxTokens.primary(context),
-                    context: context,
-                  )
-                : HuxTokens.iconSecondary(context),
-          ),
-        ],
+    return HuxMenuTriggerKeys(
+      onOpen: _openDropdown,
+      child: HuxButton(
+        key: _buttonKey,
+        onPressed: widget._isEnabled ? _toggleDropdown : null,
+        variant: widget.variant,
+        size: widget.size,
+        width: widget.width != null || widget.label != null
+            ? HuxButtonWidth.expand
+            : null,
+        primaryColor: widget.primaryColor,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Expanded(child: _buildSelectedItem()),
+            const SizedBox(width: 8),
+            Icon(
+              _isOpen ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+              size: 16,
+              color: widget.variant == HuxButtonVariant.primary
+                  ? HuxWCAG.getContrastingTextColor(
+                      backgroundColor:
+                          widget.primaryColor ?? HuxTokens.primary(context),
+                      context: context,
+                    )
+                  : HuxTokens.iconSecondary(context),
+            ),
+          ],
+        ),
       ),
     );
   }

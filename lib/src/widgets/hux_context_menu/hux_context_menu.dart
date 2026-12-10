@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../../theme/hux_tokens.dart';
+import '../../utils/hux_menu_keyboard.dart';
 import 'hux_context_menu_item.dart';
 import 'hux_context_menu_divider.dart';
 import '../../theme/hux_spacing.dart';
@@ -77,14 +78,33 @@ class HuxContextMenu extends StatelessWidget {
       return child;
     }
 
-    final Widget contextMenuWidget = GestureDetector(
-      onSecondaryTapDown: (details) {
-        _showContextMenu(context, details.globalPosition);
+    final Widget contextMenuWidget = Focus(
+      // Shift+F10 or the Menu key opens the menu from a focused descendant
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (node, event) {
+        if (event is! KeyDownEvent) return KeyEventResult.ignored;
+        final key = event.logicalKey;
+        final isShiftF10 = key == LogicalKeyboardKey.f10 &&
+            HardwareKeyboard.instance.isShiftPressed;
+        if (isShiftF10 || key == LogicalKeyboardKey.contextMenu) {
+          final box = context.findRenderObject() as RenderBox?;
+          if (box == null) return KeyEventResult.ignored;
+          _showContextMenu(
+              context, box.localToGlobal(box.size.center(Offset.zero)));
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
       },
-      onLongPressStart: (details) {
-        _showContextMenu(context, details.globalPosition);
-      },
-      child: child,
+      child: GestureDetector(
+        onSecondaryTapDown: (details) {
+          _showContextMenu(context, details.globalPosition);
+        },
+        onLongPressStart: (details) {
+          _showContextMenu(context, details.globalPosition);
+        },
+        child: child,
+      ),
     );
 
     // Prevent browser context menu on web
@@ -152,7 +172,7 @@ class HuxContextMenu extends StatelessWidget {
 }
 
 /// Internal widget that renders the actual context menu content
-class _HuxContextMenuContent extends StatelessWidget {
+class _HuxContextMenuContent extends StatefulWidget {
   const _HuxContextMenuContent({
     required this.menuItems,
   });
@@ -160,7 +180,43 @@ class _HuxContextMenuContent extends StatelessWidget {
   final List<Widget> menuItems;
 
   @override
+  State<_HuxContextMenuContent> createState() => _HuxContextMenuContentState();
+}
+
+class _HuxContextMenuContentState extends State<_HuxContextMenuContent> {
+  late final List<FocusNode> _nodes = List.generate(
+    widget.menuItems.length,
+    (i) => FocusNode(debugLabel: 'HuxContextMenu item $i'),
+  );
+
+  List<String?> get _labels => widget.menuItems
+      .map((item) =>
+          item is HuxContextMenuItem && !item.isDisabled ? item.text : null)
+      .toList();
+
+  int get _firstEnabled => widget.menuItems
+      .indexWhere((item) => item is HuxContextMenuItem && !item.isDisabled);
+
+  @override
+  void dispose() {
+    for (final node in _nodes) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  bool _typeAhead(String character) {
+    final current = _nodes.indexWhere((node) => node.hasFocus);
+    final match = HuxMenuKeyboard.findMatch(_labels, character, current);
+    if (match < 0) return false;
+    _nodes[match].requestFocus();
+    return true;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final menuItems = widget.menuItems;
+    final firstEnabled = _firstEnabled;
     return Container(
       constraints: const BoxConstraints(
         minWidth: 160,
@@ -183,28 +239,35 @@ class _HuxContextMenuContent extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: menuItems.map((item) {
-            if (item is HuxContextMenuItem) {
-              return _HuxContextMenuItemWrapper(
-                item: item,
-                onItemTap: () {
-                  Navigator.of(context).pop();
-                  item.onTap?.call();
-                },
-              );
-            } else if (item is HuxContextMenuDivider) {
-              return item;
-            } else {
-              // Custom widget support
-              return InkWell(
-                onTap: () => Navigator.of(context).pop(),
-                child: item,
-              );
-            }
-          }).toList(),
+        child: HuxMenuKeyboard(
+          onTypeAhead: _typeAhead,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: menuItems.indexed.map((entry) {
+              final (index, item) = entry;
+              if (item is HuxContextMenuItem) {
+                return _HuxContextMenuItemWrapper(
+                  item: item,
+                  focusNode: _nodes[index],
+                  autofocus: index == firstEnabled,
+                  onItemTap: () {
+                    Navigator.of(context).pop();
+                    item.onTap?.call();
+                  },
+                );
+              } else if (item is HuxContextMenuDivider) {
+                return item;
+              } else {
+                // Custom widget support
+                return InkWell(
+                  focusNode: _nodes[index],
+                  onTap: () => Navigator.of(context).pop(),
+                  child: item,
+                );
+              }
+            }).toList(),
+          ),
         ),
       ),
     );
@@ -216,10 +279,14 @@ class _HuxContextMenuItemWrapper extends StatelessWidget {
   const _HuxContextMenuItemWrapper({
     required this.item,
     required this.onItemTap,
+    this.focusNode,
+    this.autofocus = false,
   });
 
   final HuxContextMenuItem item;
   final VoidCallback onItemTap;
+  final FocusNode? focusNode;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -227,6 +294,9 @@ class _HuxContextMenuItemWrapper extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: item.isDisabled ? null : onItemTap,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        focusColor: HuxTokens.surfaceHover(context),
         borderRadius: BorderRadius.circular(HuxRadius.md),
         hoverColor: HuxTokens.surfaceHover(context),
         splashFactory: NoSplash.splashFactory, // Remove ripple effect
