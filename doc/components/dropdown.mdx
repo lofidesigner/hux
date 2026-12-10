@@ -220,9 +220,9 @@ HuxDropdown<String>(
     ),
   ],
   value: selectedValue,
-  onChanged: null, // or enabled: false
+  onChanged: null, // or isDisabled: true
   placeholder: 'Select option',
-  enabled: false,
+  isDisabled: true,
 )
 ```
 
@@ -401,7 +401,7 @@ HuxDropdown(
 | `variant` | `HuxButtonVariant` | `outline` | Visual style of the dropdown |
 | `size` | `HuxButtonSize` | `medium` | Size of the dropdown |
 | `primaryColor` | `Color?` | `null` | Optional primary color override |
-| `enabled` | `bool` | `true` | Whether the dropdown is enabled |
+| `isDisabled` | `bool` | `false` | Disables the dropdown. Replaces the deprecated `enabled`. |
 | `maxHeight` | `double` | `200` | Maximum height of the dropdown panel |
 | `useItemWidgetAsValue` | `bool` | `false` | Display the complete item widget instead of extracting text |
 

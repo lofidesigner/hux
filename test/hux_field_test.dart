@@ -152,4 +152,22 @@ void main() {
       expect(find.text('Required'), findsOneWidget);
     });
   });
+
+  group('isDisabled', () {
+    testWidgets('HuxInput isDisabled disables the field', (tester) async {
+      await tester.pumpWidget(_wrap(const HuxInput(isDisabled: true)));
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+    });
+
+    testWidgets('HuxTextarea isDisabled disables the field', (tester) async {
+      await tester.pumpWidget(_wrap(const HuxTextarea(isDisabled: true)));
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+    });
+
+    testWidgets('deprecated enabled: false still disables', (tester) async {
+      // ignore: deprecated_member_use_from_same_package
+      await tester.pumpWidget(_wrap(const HuxInput(enabled: false)));
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+    });
+  });
 }

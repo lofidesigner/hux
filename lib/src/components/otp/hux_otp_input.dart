@@ -27,7 +27,9 @@ class HuxOtpInput extends StatefulWidget {
     this.label,
     this.helperText,
     this.errorText,
+    @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
     this.enabled = true,
+    this.isDisabled = false,
     this.obscureText = false,
     this.onChanged,
     this.onCompleted,
@@ -49,8 +51,16 @@ class HuxOtpInput extends StatefulWidget {
   /// Error text displayed below the OTP input, overrides helperText
   final String? errorText;
 
-  /// Whether the OTP input is enabled for input
+  /// Whether the field accepts input.
+  @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
   final bool enabled;
+
+  /// Whether the component is disabled. Matches the `isDisabled` flag used by
+  /// `HuxButton`, `HuxCheckbox`, `HuxSwitch` and the other Hux controls.
+  final bool isDisabled;
+
+  // ignore: deprecated_member_use_from_same_package
+  bool get _isEnabled => enabled && !isDisabled;
 
   /// Whether to obscure the digits (for security)
   final bool obscureText;
@@ -225,7 +235,7 @@ class _HuxOtpInputState extends State<HuxOtpInput> {
           ? null
           : (_) => widget.validator!(_currentValue),
       autovalidateMode: widget.autovalidateMode,
-      enabled: widget.enabled,
+      enabled: widget._isEnabled,
       builder: (state) {
         final errorMessage = widget.errorText ?? state.errorText;
         final hasError = errorMessage != null;
@@ -342,7 +352,7 @@ class _HuxOtpInputState extends State<HuxOtpInput> {
             child: TextField(
               controller: _controllers[index],
               focusNode: _focusNodes[index],
-              enabled: widget.enabled,
+              enabled: widget._isEnabled,
               obscureText: widget.obscureText,
               textAlign: TextAlign.center,
               keyboardType: TextInputType.number,
@@ -356,7 +366,7 @@ class _HuxOtpInputState extends State<HuxOtpInput> {
                 fontSize: 18,
                 fontWeight: FontWeight.w500,
                 height: 1.4,
-                color: widget.enabled
+                color: widget._isEnabled
                     ? HuxTokens.textPrimary(context)
                     : HuxTokens.textDisabled(context),
               ),
@@ -411,14 +421,14 @@ class _HuxOtpInputState extends State<HuxOtpInput> {
         borderSide: BorderSide(color: HuxTokens.borderSecondary(context)),
       ),
       filled: true,
-      fillColor: widget.enabled
+      fillColor: widget._isEnabled
           ? HuxTokens.surfacePrimary(context)
           : HuxTokens.surfaceSecondary(context),
     );
   }
 
   Color _getBorderColor(BuildContext context, bool hasError, bool isFocused) {
-    if (!widget.enabled || hasError) {
+    if (!widget._isEnabled || hasError) {
       return HuxTokens.borderSecondary(context);
     }
     if (isFocused) {

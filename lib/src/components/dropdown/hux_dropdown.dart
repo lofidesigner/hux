@@ -23,7 +23,9 @@ class HuxDropdown<T> extends StatefulWidget {
     this.variant = HuxButtonVariant.outline,
     this.size = HuxButtonSize.medium,
     this.primaryColor,
+    @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
     this.enabled = true,
+    this.isDisabled = false,
     this.maxHeight = 200,
     this.useItemWidgetAsValue = false,
     this.label,
@@ -55,8 +57,16 @@ class HuxDropdown<T> extends StatefulWidget {
   /// Optional primary color override
   final Color? primaryColor;
 
-  /// Whether the dropdown is enabled
+  /// Whether the field accepts input.
+  @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
   final bool enabled;
+
+  /// Whether the component is disabled. Matches the `isDisabled` flag used by
+  /// `HuxButton`, `HuxCheckbox`, `HuxSwitch` and the other Hux controls.
+  final bool isDisabled;
+
+  // ignore: deprecated_member_use_from_same_package
+  bool get _isEnabled => enabled && !isDisabled;
 
   /// Maximum height of the dropdown panel
   final double maxHeight;
@@ -109,7 +119,7 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
   }
 
   Future<void> _openDropdown() async {
-    if (!widget.enabled || widget.items.isEmpty) return;
+    if (!widget._isEnabled || widget.items.isEmpty) return;
 
     final RenderBox? button =
         _buttonKey.currentContext?.findRenderObject() as RenderBox?;
@@ -284,7 +294,7 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
       // Read the live value so external changes are validated too
       validator: (_) => widget.validator!(widget.value),
       autovalidateMode: widget.autovalidateMode,
-      enabled: widget.enabled,
+      enabled: widget._isEnabled,
       builder: (state) => _wrapField(
         _buildTrigger(context),
         widget.errorText ?? state.errorText,
@@ -315,7 +325,7 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
   Widget _buildTrigger(BuildContext context) {
     return HuxButton(
       key: _buttonKey,
-      onPressed: widget.enabled ? _toggleDropdown : null,
+      onPressed: widget._isEnabled ? _toggleDropdown : null,
       variant: widget.variant,
       size: widget.size,
       width: widget.width != null || widget.label != null

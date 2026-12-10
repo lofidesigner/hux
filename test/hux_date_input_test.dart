@@ -101,7 +101,7 @@ void main() {
           home: Scaffold(
             body: HuxDateInput(
               label: 'Test Date',
-              enabled: false,
+              isDisabled: true,
               onDateChanged: (date) {},
             ),
           ),

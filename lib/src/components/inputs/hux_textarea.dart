@@ -34,7 +34,9 @@ class HuxTextarea extends StatefulWidget {
     this.hint,
     this.helperText,
     this.errorText,
+    @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
     this.enabled = true,
+    this.isDisabled = false,
     this.readOnly = false,
     this.autofocus = false,
     this.minLines = 3,
@@ -69,10 +71,18 @@ class HuxTextarea extends StatefulWidget {
   /// Error text displayed below the text field, overrides helperText
   final String? errorText;
 
-  /// Whether the text field is enabled for input
+  /// Whether the field accepts input.
+  @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
   final bool enabled;
 
-  /// Whether the text can be edited. Unlike [enabled], a read-only field keeps
+  /// Whether the component is disabled. Matches the `isDisabled` flag used by
+  /// `HuxButton`, `HuxCheckbox`, `HuxSwitch` and the other Hux controls.
+  final bool isDisabled;
+
+  // ignore: deprecated_member_use_from_same_package
+  bool get _isEnabled => enabled && !isDisabled;
+
+  /// Whether the text can be edited. Unlike [isDisabled], a read-only field keeps
   /// its normal styling.
   final bool readOnly;
 
@@ -165,7 +175,7 @@ class _HuxTextareaState extends State<HuxTextarea> {
           child: TextFormField(
             controller: _controller,
             focusNode: widget.focusNode,
-            enabled: widget.enabled,
+            enabled: widget._isEnabled,
             readOnly: widget.readOnly,
             autofocus: widget.autofocus,
             minLines: widget.minLines,
@@ -181,7 +191,7 @@ class _HuxTextareaState extends State<HuxTextarea> {
             style: HuxFieldStyle.textStyle,
             decoration: HuxFieldStyle.decoration(
               context,
-              enabled: widget.enabled,
+              enabled: widget._isEnabled,
               hintText: widget.hint,
               helperText: widget.helperText,
               errorText: widget.errorText,

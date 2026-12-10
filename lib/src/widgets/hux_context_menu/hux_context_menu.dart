@@ -49,7 +49,9 @@ class HuxContextMenu extends StatelessWidget {
     super.key,
     required this.child,
     required this.menuItems,
+    @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
     this.enabled = true,
+    this.isDisabled = false,
   });
 
   /// The child widget that will trigger the context menu on right-click
@@ -58,12 +60,20 @@ class HuxContextMenu extends StatelessWidget {
   /// List of menu items to display in the context menu
   final List<Widget> menuItems;
 
-  /// Whether the context menu is enabled
+  /// Whether the field accepts input.
+  @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
   final bool enabled;
+
+  /// Whether the component is disabled. Matches the `isDisabled` flag used by
+  /// `HuxButton`, `HuxCheckbox`, `HuxSwitch` and the other Hux controls.
+  final bool isDisabled;
+
+  // ignore: deprecated_member_use_from_same_package
+  bool get _isEnabled => enabled && !isDisabled;
 
   @override
   Widget build(BuildContext context) {
-    if (!enabled || menuItems.isEmpty) {
+    if (!_isEnabled || menuItems.isEmpty) {
       return child;
     }
 

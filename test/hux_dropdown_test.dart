@@ -117,7 +117,7 @@ void main() {
               value: null,
               onChanged: (value) => selectedValue = value,
               placeholder: 'Select',
-              enabled: false,
+              isDisabled: true,
             ),
           ),
         ),

@@ -40,7 +40,9 @@ class HuxInput extends StatefulWidget {
     this.prefixIcon,
     this.suffixIcon,
     this.obscureText = false,
+    @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
     this.enabled = true,
+    this.isDisabled = false,
     this.readOnly = false,
     this.autofocus = false,
     this.maxLines = 1,
@@ -90,13 +92,21 @@ class HuxInput extends StatefulWidget {
   /// Whether to obscure the text (for passwords)
   final bool obscureText;
 
-  /// Whether the text field is enabled for input
+  /// Whether the field accepts input.
+  @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
   final bool enabled;
+
+  /// Whether the component is disabled. Matches the `isDisabled` flag used by
+  /// `HuxButton`, `HuxCheckbox`, `HuxSwitch` and the other Hux controls.
+  final bool isDisabled;
+
+  // ignore: deprecated_member_use_from_same_package
+  bool get _isEnabled => enabled && !isDisabled;
 
   /// Maximum number of lines for the text field
   final int maxLines;
 
-  /// Whether the text can be edited. Unlike [enabled], a read-only field keeps
+  /// Whether the text can be edited. Unlike [isDisabled], a read-only field keeps
   /// its normal styling and its icons stay interactive.
   final bool readOnly;
 
@@ -240,7 +250,7 @@ class _HuxInputState extends State<HuxInput> {
           controller: widget.controller,
           initialValue: widget.controller == null ? widget.initialValue : null,
           obscureText: _obscureText,
-          enabled: widget.enabled,
+          enabled: widget._isEnabled,
           readOnly: widget.readOnly,
           autofocus: widget.autofocus,
           maxLines: widget.maxLines,
@@ -257,7 +267,7 @@ class _HuxInputState extends State<HuxInput> {
           style: HuxFieldStyle.textStyle,
           decoration: HuxFieldStyle.decoration(
             context,
-            enabled: widget.enabled,
+            enabled: widget._isEnabled,
             isDense: true,
             hintText: widget.hint,
             helperText: widget.helperText,
