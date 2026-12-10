@@ -80,15 +80,13 @@ class HuxWCAG {
   /// final luminance = HuxWCAG.getRelativeLuminance(Colors.blue);
   /// ```
   static double getRelativeLuminance(Color color) {
-    // Convert RGB values to 0-1 range
-    final r = color.r / 255.0;
-    final g = color.g / 255.0;
-    final b = color.b / 255.0;
+    // Color.r/g/b are already normalised to the 0-1 range
+    double linearize(double c) =>
+        c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4).toDouble();
 
-    // Apply gamma correction for sRGB
-    final rLinear = r <= 0.03928 ? r / 12.92 : pow((r + 0.055) / 1.055, 2.4);
-    final gLinear = g <= 0.03928 ? g / 12.92 : pow((g + 0.055) / 1.055, 2.4);
-    final bLinear = b <= 0.03928 ? b / 12.92 : pow((b + 0.055) / 1.055, 2.4);
+    final rLinear = linearize(color.r);
+    final gLinear = linearize(color.g);
+    final bLinear = linearize(color.b);
 
     // Calculate relative luminance using ITU-R BT.709 coefficients
     return 0.2126 * rLinear + 0.7152 * gLinear + 0.0722 * bLinear;

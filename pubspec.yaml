@@ -42,8 +42,9 @@ screenshots:
     path: screenshots/hux-tooltip.png
 
 environment:
-  sdk: '>=3.4.0 <4.0.0'
-  flutter: ">=3.22.0"
+  sdk: '>=3.6.0 <4.0.0'
+  # Color.withValues and Color.r/g/b require Flutter 3.27
+  flutter: ">=3.27.0"
 
 dependencies:
   flutter:
