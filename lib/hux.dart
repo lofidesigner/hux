@@ -54,6 +54,7 @@ export 'src/components/inputs/hux_field.dart';
 export 'src/components/inputs/hux_input.dart';
 export 'src/components/inputs/hux_textarea.dart';
 export 'src/components/inputs/hux_date_input.dart';
+export 'src/components/inputs/hux_time_input.dart';
 export 'src/components/inputs/hux_checkbox.dart';
 export 'src/components/inputs/hux_form_fields.dart';
 export 'src/components/inputs/hux_radio.dart';
