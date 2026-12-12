@@ -9,6 +9,7 @@ import 'components/command_section.dart';
 import 'components/tabs_section.dart';
 import 'components/tab_view_section.dart';
 import 'components/otp_section.dart';
+import 'components/forms_section.dart';
 import 'components/progress_section.dart';
 import 'components/bottom_sheet_section.dart';
 import 'components/buttons_section.dart';
@@ -170,6 +171,7 @@ class _MyHomePageState extends State<MyHomePage> {
   final _commandKey = GlobalKey();
   final _kbdKey = GlobalKey();
   final _otpKey = GlobalKey();
+  final _formsKey = GlobalKey();
 
   String? _selectedItemId;
 
@@ -281,6 +283,7 @@ class _MyHomePageState extends State<MyHomePage> {
       'buttons': _buttonsKey,
       'input': _textFieldsKey,
       'otp': _otpKey,
+      'forms': _formsKey,
       'cards': _cardsKey,
       'charts': _chartsKey,
       'context-menu': _contextMenuKey,
@@ -479,6 +482,14 @@ class _MyHomePageState extends State<MyHomePage> {
                                 // OTP Input Section
                                 OtpSection(
                                   key: _otpKey,
+                                  onShowSnackBar: _showSnackBar,
+                                ),
+
+                                const SizedBox(height: 32),
+
+                                // Forms Section
+                                FormsSection(
+                                  key: _formsKey,
                                   onShowSnackBar: _showSnackBar,
                                 ),
 

@@ -1,5 +1,42 @@
 # Changelog
 
+## [1.3.0] - 2026-12-12
+
+### Added
+
+- **Theming**: `HuxThemeData` theme extension to override any Hux colour token and the type scale across the whole library, separately for light and dark mode
+- **Typography**: `HuxTypography` type scale (`heading`, `title`, `subtitle`, `body`, `label`, `small`, `labelSmall`, `code`) with `HuxTypographyData` for a custom font family or per-style overrides
+- **Tokens**: `HuxRadius` and `HuxSpacing` scales; `warning`, `info` and `surfaceSelected` colour tokens
+- **HuxTimeInput**: Time field with automatic `HH:mm` formatting, validation and a clock button that opens the time picker
+- **Form fields**: `HuxCheckboxFormField`, `HuxSwitchFormField` and `HuxSliderFormField` validate and save with a `Form`
+- **HuxField**: `HuxField`, `HuxFieldLabel`, `HuxFieldMessage` and `HuxFieldStyle` building blocks, now shared by every Hux text field
+- **HuxMenuItem**: The shared row for menus and option lists, for building custom menus that match Hux
+- **HuxInput**: `initialValue`, `autofocus`, `maxLength`, `onTap`, `readOnly` and `height` (fixed 40px by default, `null` to fit content)
+- **HuxTextarea**: `focusNode`, `readOnly`, `autofocus`, `inputFormatters` and `autovalidateMode`
+- **HuxDateInput**: `focusNode` and `readOnly`
+- **HuxOtpInput**: Validation through `Form`, and `autovalidateMode`
+- **HuxDropdown**: `label`, `helperText`, `errorText`, `validator`, `autovalidateMode` and `width`
+- **Keyboard navigation**: Arrow keys, Enter, Escape and type-ahead in `HuxDropdown` and `HuxContextMenu`; Shift+F10 or the Menu key opens a context menu
+- **Accessibility**: The password visibility button is announced as "Show password" / "Hide password"; field errors are announced; time picker values are announced
+
+### Changed
+
+- **`isDisabled`**: `HuxInput`, `HuxTextarea`, `HuxDateInput`, `HuxOtpInput`, `HuxDropdown` and `HuxContextMenu` now take `isDisabled`, like the other Hux controls
+- **HuxDateInput**: `autovalidateMode` now defaults to `AutovalidateMode.disabled`, matching the other inputs. Pass `AutovalidateMode.onUserInteraction` for the previous behaviour
+- **Time picker**: Choosing an hour now moves on to the minutes instead of closing the picker; choosing a minute returns the full time. The hour and minute lists open scrolled to the current value
+- **Warning colours**: Light-mode warning text uses a darker amber that meets WCAG AA contrast, and alerts and snackbars use the new warning tokens
+- **Input layout**: Helper and error text no longer squeeze the field; inputs keep a consistent 40px height
+- **Minimum versions**: Dart 3.6 and Flutter 3.27, which Hux already relied on for the `Color` API
+
+### Deprecated
+
+- **`enabled`** on `HuxInput`, `HuxTextarea`, `HuxDateInput`, `HuxOtpInput`, `HuxDropdown` and `HuxContextMenu`. Use `isDisabled` instead; `enabled` will be removed in 2.0
+
+### Fixed
+
+- **Contrast checks**: `HuxWCAG.getRelativeLuminance` treated colour channels as 0–255 although Flutter's `Color.r/g/b` are 0–1, so every contrast calculation was wrong. Text colours that Hux picks for contrast may change as a result
+- **Controllers**: `HuxTextarea` and `HuxDateInput` no longer leak or lose listeners when their controller changes
+
 ## [1.2.1] - 2026-05-25
 
 ### Added

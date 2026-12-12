@@ -19,6 +19,11 @@ class NavigationItems {
       icon: LucideIcons.keyboard,
     ),
     HuxSidebarItemData(
+      id: 'forms',
+      label: 'Forms',
+      icon: LucideIcons.clipboardList,
+    ),
+    HuxSidebarItemData(
       id: 'cards',
       label: 'Cards',
       icon: LucideIcons.creditCard,

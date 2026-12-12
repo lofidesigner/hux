@@ -1,0 +1,63 @@
+---
+title: 'Menu Item'
+description: 'The shared row used inside Hux menus and option lists'
+---
+
+## Overview
+
+HuxMenuItem is the row Hux uses inside menus and option lists. Use it in your own menus and popovers so they match the rest of the library: the same padding, hover colour, icon size, text style and disabled and destructive colours, all taken from the theme.
+
+## Basic Usage
+
+```dart
+Column(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    HuxMenuItem(
+      label: 'Rename',
+      icon: LucideIcons.pencil,
+      shortcut: '⌘R',
+      onTap: rename,
+    ),
+    HuxMenuItem(
+      label: 'Duplicate',
+      icon: LucideIcons.copy,
+      description: 'Creates a copy in the same folder',
+      onTap: duplicate,
+    ),
+    const HuxContextMenuDivider(),
+    HuxMenuItem(
+      label: 'Delete',
+      icon: LucideIcons.trash2,
+      isDestructive: true,
+      onTap: delete,
+    ),
+  ],
+)
+```
+
+## Properties
+
+### Content
+- `label` - Row text (required)
+- `description` - Smaller text under the label
+- `icon` - Leading icon
+- `shortcut` - Shortcut hint shown at the end with [HuxKBD](/components/kbd), such as `⌘S`. Display only; register the key binding yourself.
+- `trailing` - Widget shown at the end
+
+### State
+- `onTap` - Called when the row is chosen
+- `isSelected` - Shows a check and marks the row as selected for screen readers
+- `isHighlighted` - Shows the hover background, for rows highlighted by keyboard navigation from elsewhere (such as a search field)
+- `isDisabled` - Greys the row out and ignores taps
+- `isDestructive` - Uses the destructive text colour
+
+### Focus
+- `focusNode` / `autofocus` - For moving between rows with the keyboard
+- `canRequestFocus` - Turn off when focus should stay in another widget, such as a search field
+- `onHover` - Called when the pointer moves onto the row
+
+## Related Components
+
+- [HuxContextMenu](/components/context-menu)
+- [HuxDropdown](/components/dropdown)

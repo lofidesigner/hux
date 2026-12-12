@@ -1,0 +1,77 @@
+---
+title: 'Form Fields'
+description: 'Checkbox, switch and slider wrappers that work with Flutter forms'
+---
+
+## Overview
+
+`HuxCheckboxFormField`, `HuxSwitchFormField` and `HuxSliderFormField` wrap the Hux checkbox, switch and slider in Flutter's `FormField`. They validate and save with the rest of a `Form`, and show helper and error text the same way as [HuxInput](/components/input).
+
+## Basic Usage
+
+```dart
+final formKey = GlobalKey<FormState>();
+
+Form(
+  key: formKey,
+  child: Column(
+    children: [
+      HuxCheckboxFormField(
+        label: 'I accept the terms',
+        validator: (value) =>
+            value == true ? null : 'You must accept the terms',
+        onSaved: (value) => accepted = value ?? false,
+      ),
+      HuxSwitchFormField(
+        label: 'Email notifications',
+        initialValue: true,
+        onSaved: (value) => notifications = value ?? false,
+      ),
+      HuxSliderFormField(
+        label: 'Volume',
+        initialValue: 40,
+        max: 100,
+        divisions: 10,
+        showValue: true,
+        onSaved: (value) => volume = value ?? 0,
+      ),
+      HuxButton(
+        onPressed: () {
+          if (formKey.currentState!.validate()) {
+            formKey.currentState!.save();
+          }
+        },
+        child: const Text('Save'),
+      ),
+    ],
+  ),
+)
+```
+
+## Properties
+
+All three share these properties:
+
+- `initialValue` - Starting value (`false` for checkbox and switch, `0` for the slider)
+- `label` - Label shown beside the checkbox or switch, or above the slider
+- `helperText` - Helper text displayed below the control
+- `onChanged` - Called when the value changes
+- `onSaved` - Called by `FormState.save()`
+- `validator` - Returns error text or null
+- `autovalidateMode` - When to run the validator (default: `AutovalidateMode.disabled`)
+- `isDisabled` - Disables the control (default: false)
+
+### Size
+- `size` - `HuxCheckboxSize`, `HuxSwitchSize` or `HuxSliderSize` (default: medium)
+
+### Slider Only
+- `min` / `max` - Range (default: 0 to 100)
+- `divisions` - Number of steps; continuous when null
+- `showValue` - Whether to show the current value
+- `activeColor` - Custom colour for the filled track
+
+## Related Components
+
+- [HuxCheckbox](/components/checkbox)
+- [HuxSwitch](/components/switch)
+- [HuxSlider](/components/slider)

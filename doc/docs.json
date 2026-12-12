@@ -32,8 +32,8 @@
               "components/alert",
               "components/avatar",
               "components/badge",
-              "components/breadcrumbs",
               "components/bottom-sheet",
+              "components/breadcrumbs",
               "components/buttons",
               "components/cards",
               "components/charts",
@@ -43,10 +43,12 @@
               "components/date-picker",
               "components/dialog",
               "components/dropdown",
+              "components/form-fields",
               "components/input",
               "components/kbd",
-              "components/textarea",
               "components/loading",
+              "components/menu-item",
+              "components/otp",
               "components/pagination",
               "components/progress",
               "components/radio",
@@ -55,6 +57,8 @@
               "components/snackbar",
               "components/switch",
               "components/tabs",
+              "components/textarea",
+              "components/time-input",
               "components/toggle",
               "components/tooltip"
             ]
@@ -134,7 +138,6 @@
     "primary": {
       "type": "github",
       "href": "https://github.com/lofidesigner/hux"
-      
     }
   },
   "footer": {

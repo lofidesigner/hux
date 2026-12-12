@@ -14,13 +14,16 @@ A modern Flutter UI package with beautiful, customizable components designed for
 [![License: MIT](https://img.shields.io/badge/License-MIT-white?style=flat&labelColor=black)](https://opensource.org/licenses/MIT)
 
 
-## Latest Release: 1.2.1
+## Latest Release: 1.3.0
 
-**Dart 3+ Compatibility & Input Focus**
-  - Added `focusNode` support to `HuxInput` for integrations such as `RawAutocomplete`
-  - Replaced `lucide_icons` with `lucide_icons_flutter`
-  - Fixed Flutter web builds on newer Dart SDKs where `IconData` is final
-  - Removed the example app's stale direct `lucide_icons` dependency
+**Theming, Consistent Inputs & Accessibility**
+  - Override any Hux colour and the type scale app-wide with `HuxThemeData`
+  - New `HuxTypography` type scale, `HuxRadius` and `HuxSpacing` tokens
+  - Inputs, textarea, date input, OTP and dropdown share one field style, with labels, helper and error text
+  - New `HuxTimeInput`, form-field wrappers for checkbox, switch and slider, and `HuxMenuItem`
+  - Keyboard navigation for dropdown and context menu
+  - `isDisabled` everywhere (`enabled` is deprecated)
+  - Fixed colour contrast checks and the time picker selection flow
 
 [![Changelog](https://img.shields.io/badge/Changelog-View-black?style=for-the-badge&labelColor=white&logo=github&logoColor=black)](CHANGELOG.md)
 [![Docs](https://img.shields.io/badge/Docs-Browse-black?style=for-the-badge&labelColor=white&logo=readthedocs&logoColor=black)](https://docs.thehuxdesign.com)
@@ -72,6 +75,9 @@ flutter pub add hux
 - `HuxTextarea` - Multi-line text input optimized for longer content with character count support
 - `HuxDateInput` - Date input with automatic formatting and integrated calendar picker
 - `HuxOtpInput` - One-Time Password input with automatic focus management and paste support
+- `HuxTimeInput` - Time input with automatic formatting and a clock picker
+- `HuxCheckboxFormField`, `HuxSwitchFormField`, `HuxSliderFormField` - Checkbox, switch and slider that validate and save with a `Form`
+- `HuxField` - Label, helper and error text building blocks for custom fields
 
 ![HuxInput Component](screenshots/input.png)
 
@@ -90,7 +96,7 @@ flutter pub add hux
 
 ### Date & Time Pickers
 - `showHuxDatePickerDialog` - Modern date picker with month/year selection
-- `showHuxTimePickerDialog` - Clean time picker with hour/minute dropdowns
+- `showHuxTimePickerDialog` - Time picker that sets hour and minute in one go
 
 ### Widgets
 - `HuxLoading` - Customizable loading indicators
@@ -185,6 +191,10 @@ flutter pub add hux
 - `HuxTheme` - Pre-configured light and dark themes with Material 3 seed color support
 - `HuxColors` - Comprehensive color palette
 - `HuxTokens` - Semantic design tokens that adapt to custom themes
+- `HuxThemeData` - Theme extension to override any Hux colour and the type scale
+- `HuxTypography` - Type scale used by every component
+- `HuxRadius` / `HuxSpacing` - Radius and spacing scales
+- `HuxMenuItem` - Shared row for building menus that match Hux
 
 ## Documentation
 
@@ -699,7 +709,22 @@ showHuxActionSheet(
 
 ## Customization
 
-All components can be customized using the provided parameters. For more advanced customization, you can extend the theme or override specific component styles.
+All components can be customized using the provided parameters. To restyle the whole library, add a `HuxThemeData` extension to your theme. Every component picks it up:
+
+```dart
+MaterialApp(
+  theme: HuxTheme.lightTheme.copyWith(
+    extensions: const [
+      HuxThemeData(
+        primary: Color(0xFF665CFF),
+        typography: HuxTypographyData(fontFamily: 'Inter'),
+      ),
+    ],
+  ),
+)
+```
+
+See [Theming](https://docs.thehuxdesign.com/theming) for every token and the type scale.
 
 ### Custom Colors
 
