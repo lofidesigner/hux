@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1] - 2026-12-13
+
+### Fixed
+
+- **HuxCommandShortcuts**: `wrapper` opens the command palette on CMD+K (Ctrl+K on other platforms) even when nothing has focus, and works when wrapped around `MaterialApp` as documented, instead of throwing a missing `MaterialLocalizations` error
+- **HuxCommand**: Long command lists scroll inside the palette instead of overflowing, and the arrow keys keep the highlighted command in view
+- **HuxCommand**: The palette closes before running the chosen command, so a command that opens a dialog or bottom sheet is no longer closed straight away, leaving the screen dimmed
+
 ## [1.3.0] - 2026-12-13
 
 ### Added
