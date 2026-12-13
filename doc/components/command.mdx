@@ -53,9 +53,11 @@ showHuxCommand(
 );
 ```
 
+The palette runs the chosen command's `onExecute` itself. Use `onCommandSelected` only for extra work such as logging, and don't call `onExecute` from it, or the command runs twice.
+
 ## Global Keyboard Shortcuts
 
-For app-wide command palette access, wrap your app with `HuxCommandShortcuts.wrapper`:
+For app-wide command palette access, wrap your app with `HuxCommandShortcuts.wrapper`. CMD+K on macOS and iOS, or Ctrl+K elsewhere, then opens the palette from anywhere, even when nothing has focus:
 
 ```dart
 class MyApp extends StatelessWidget {
@@ -154,8 +156,8 @@ final commands = [
 ## Keyboard Navigation
 
 - **`CMD+K` / `Ctrl+K`**: Open command palette
-- **`↑` / `↓`**: Navigate through commands
-- **`Enter`**: Execute selected command
+- **`↑` / `↓`**: Navigate through commands. Long lists scroll to keep the highlighted command in view, and the highlight wraps from the last command to the first
+- **`Enter`**: Execute selected command. The palette closes first, so commands can open dialogs or sheets of their own
 - **`Escape`**: Close command palette
 - **Type**: Filter commands by name
 
@@ -271,5 +273,5 @@ Utility class for global keyboard shortcuts.
 
 #### Methods
 
-- `wrapper()` - Wraps your app to provide global shortcuts
-- `handleKeyEvent()` - Returns a key event handler for custom integration
+- `wrapper()` - Wraps your app so CMD+K / Ctrl+K opens the palette from anywhere, even when nothing has focus. Place it around `MaterialApp` to make it app-wide, or inside a page so it only works while that page is on top
+- `handleKeyEvent()` - Returns a key event handler for custom integration. Its `context` must be inside `MaterialApp`, and it only runs while its listener has focus

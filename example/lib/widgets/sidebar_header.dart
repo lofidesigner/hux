@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,6 +10,9 @@ class SidebarHeader extends StatelessWidget {
   final VoidCallback onThemeToggle;
   final String selectedTheme;
   final ValueChanged<String> onThemeChanged;
+  final TextEditingController searchController;
+  final ValueChanged<String> onSearchChanged;
+  final ValueChanged<String> onSearchSubmitted;
 
   const SidebarHeader({
     super.key,
@@ -16,7 +20,14 @@ class SidebarHeader extends StatelessWidget {
     required this.onThemeToggle,
     required this.selectedTheme,
     required this.onThemeChanged,
+    required this.searchController,
+    required this.onSearchChanged,
+    required this.onSearchSubmitted,
   });
+
+  bool get _isApple =>
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.iOS;
 
   @override
   Widget build(BuildContext context) {
@@ -193,6 +204,45 @@ class SidebarHeader extends StatelessWidget {
                 width: HuxButtonWidth.expand,
                 icon: LucideIcons.package,
                 child: const Text('Package'),
+              ),
+            ],
+          ),
+        ),
+
+        // Component search, filters the items below
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Components',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? HuxColors.white80
+                                    : HuxColors.black80,
+                          ),
+                    ),
+                  ),
+                  Tooltip(
+                    message: 'Open the command palette',
+                    child: HuxKBD(shortcut: _isApple ? '⌘K' : 'Ctrl+K'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              HuxInput(
+                controller: searchController,
+                hint: 'Search components',
+                prefixIcon: const Icon(LucideIcons.search),
+                textInputAction: TextInputAction.search,
+                onChanged: onSearchChanged,
+                onSubmitted: onSearchSubmitted,
               ),
             ],
           ),

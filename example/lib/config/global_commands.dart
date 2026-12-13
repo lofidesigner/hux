@@ -21,31 +21,6 @@ class GlobalCommands {
         onExecute: toggleTheme,
       ),
       HuxCommandItem(
-        id: 'open-command-palette',
-        label: 'Open Command Palette',
-        description: 'Open the command palette',
-        shortcut: '⌘⇧K',
-        icon: LucideIcons.command,
-        category: 'Navigation',
-        onExecute: () {
-          showHuxCommand(
-            context: context,
-            commands: getCommands(
-              context,
-              toggleTheme,
-              showSettingsBottomSheet,
-              showActionSheet,
-            ),
-            onCommandSelected: (command) {
-              context.showHuxSnackbar(
-                message: 'Command executed: ${command.label}',
-                variant: HuxSnackbarVariant.info,
-              );
-            },
-          );
-        },
-      ),
-      HuxCommandItem(
         id: 'help',
         label: 'Help',
         description: 'Open help documentation',

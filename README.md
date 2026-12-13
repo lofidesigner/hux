@@ -3,7 +3,7 @@
 A modern Flutter UI package with beautiful, customizable components designed for clean and consistent user interfaces.
 
 [![Flutter support](https://img.shields.io/badge/Flutter-3.16%2B-white?style=flat&labelColor=black&logo=flutter&logoColor=WHITE)](https://flutter.dev/)
-[![Figma](https://img.shields.io/badge/Figma-82-white?style=flat&labelColor=black&logo=figma&logoColor=white)](https://www.figma.com/community/file/1541197128732135637/the-hux-ui)
+[![Figma](https://img.shields.io/badge/Figma-127-white?style=flat&labelColor=black&logo=figma&logoColor=white)](https://www.figma.com/community/file/1541197128732135637/the-hux-ui)
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsor-Hux%20UI-white?style=flat&labelColor=black&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/lofidesigner)
 
 [![pub package](https://img.shields.io/pub/v/hux?style=flat&color=white&labelColor=black)](https://pub.dev/packages/hux)
@@ -14,9 +14,14 @@ A modern Flutter UI package with beautiful, customizable components designed for
 [![License: MIT](https://img.shields.io/badge/License-MIT-white?style=flat&labelColor=black)](https://opensource.org/licenses/MIT)
 
 
-## Latest Release: 1.3.0
+## Latest Release: 1.3.1
 
-**Theming, Consistent Inputs & Accessibility**
+**Command palette fixes**
+  - CMD+K (Ctrl+K) opens the palette from anywhere, even when nothing has focus
+  - Long command lists scroll, and the arrow keys keep the highlight in view
+  - Commands that open a dialog or sheet no longer leave the screen dimmed
+
+**1.3.0: Theming, Consistent Inputs & Accessibility**
   - Override any Hux colour and the type scale app-wide with `HuxThemeData`
   - New `HuxTypography` type scale, `HuxRadius` and `HuxSpacing` tokens
   - Inputs, textarea, date input, OTP and dropdown share one field style, with labels, helper and error text

@@ -71,6 +71,10 @@ class _HuxCommandState extends State<HuxCommand> {
   List<HuxCommandItem> _filteredCommands = [];
   int _selectedIndex = 0;
 
+  /// Marks the highlighted row so arrow keys can scroll it into view.
+  final _selectedKey = GlobalKey();
+  final _listController = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -88,6 +92,7 @@ class _HuxCommandState extends State<HuxCommand> {
   void dispose() {
     _searchController.dispose();
     _searchFocusNode.dispose();
+    _listController.dispose();
     super.dispose();
   }
 
@@ -111,26 +116,62 @@ class _HuxCommandState extends State<HuxCommand> {
       }
       _selectedIndex = 0;
     });
+    // The highlight is back on the first result, so show it
+    if (_listController.hasClients) _listController.jumpTo(0);
   }
 
   void _executeCommand(HuxCommandItem command) {
+    // Close the palette first, so a command that opens a dialog or sheet
+    // isn't closed again straight away
+    Navigator.of(context).pop();
     widget.onCommandSelected?.call(command);
     command.onExecute();
-    Navigator.of(context).pop();
+  }
+
+  /// Moves the highlight by [delta], wrapping around, and keeps it visible.
+  void _moveSelection(int delta) {
+    final count = _filteredCommands.length;
+    if (count == 0) return;
+    final previous = _selectedIndex;
+    setState(() => _selectedIndex = (_selectedIndex + delta) % count);
+    // Compare indexes rather than using delta, so wrapping scrolls correctly
+    final movedDown = _selectedIndex > previous;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealSelected(
+          movedDown
+              ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
+              : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ));
+  }
+
+  /// Scrolls the highlighted row into view. A row far off screen isn't built
+  /// yet, so jump near its estimated position first, then align it exactly.
+  void _revealSelected(ScrollPositionAlignmentPolicy policy,
+      {bool estimated = false}) {
+    if (!mounted) return;
+    final row = _selectedKey.currentContext;
+    if (row != null && row.mounted) {
+      Scrollable.ensureVisible(row, alignmentPolicy: policy);
+      return;
+    }
+    if (estimated || !_listController.hasClients) return;
+    final position = _listController.position;
+    final count = _filteredCommands.length;
+    final rowExtent =
+        (position.maxScrollExtent + position.viewportDimension) / count;
+    _listController.jumpTo(
+      (rowExtent * _selectedIndex).clamp(0.0, position.maxScrollExtent),
+    );
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _revealSelected(policy, estimated: true),
+    );
   }
 
   void _handleKeyEvent(KeyEvent event) {
     if (event is KeyDownEvent) {
       if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-        setState(() {
-          _selectedIndex = (_selectedIndex + 1) % _filteredCommands.length;
-        });
+        _moveSelection(1);
       } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-        setState(() {
-          _selectedIndex = _selectedIndex > 0
-              ? _selectedIndex - 1
-              : _filteredCommands.length - 1;
-        });
+        _moveSelection(-1);
       } else if (event.logicalKey == LogicalKeyboardKey.enter) {
         if (_filteredCommands.isNotEmpty) {
           _executeCommand(_filteredCommands[_selectedIndex]);
@@ -200,7 +241,8 @@ class _HuxCommandState extends State<HuxCommand> {
                               color: HuxTokens.borderSecondary(context),
                             ),
                           ),
-                          _buildCommandList(context),
+                          // Flexible lets a long list scroll inside the panel
+                          Flexible(child: _buildCommandList(context)),
                         ],
                       ),
                     ),
@@ -242,6 +284,7 @@ class _HuxCommandState extends State<HuxCommand> {
     }
 
     return ListView.builder(
+      controller: _listController,
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
       shrinkWrap: true,
       itemCount: _filteredCommands.length,
@@ -249,7 +292,10 @@ class _HuxCommandState extends State<HuxCommand> {
         final command = _filteredCommands[index];
         final isSelected = index == _selectedIndex;
 
-        return _buildCommandItem(context, command, isSelected);
+        return KeyedSubtree(
+          key: isSelected ? _selectedKey : null,
+          child: _buildCommandItem(context, command, isSelected),
+        );
       },
     );
   }
