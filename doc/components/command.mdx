@@ -53,9 +53,11 @@ showHuxCommand(
 );
 ```
 
+The palette runs the chosen command's `onExecute` itself. Use `onCommandSelected` only for extra work such as logging, and don't call `onExecute` from it, or the command runs twice.
+
 ## Global Keyboard Shortcuts
 
-For app-wide command palette access, wrap your app with `HuxCommandShortcuts.wrapper`:
+For app-wide command palette access, wrap your app with `HuxCommandShortcuts.wrapper`. CMD+K on macOS and iOS, or Ctrl+K elsewhere, then opens the palette from anywhere, even when nothing has focus:
 
 ```dart
 class MyApp extends StatelessWidget {
