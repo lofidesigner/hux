@@ -91,8 +91,8 @@ class HuxDropdown<T> extends StatefulWidget {
   /// errors show when the enclosing [Form] is validated.
   final AutovalidateMode autovalidateMode;
 
-  /// Width of the dropdown. Defaults to hugging its content, or to the full
-  /// available width when a [label] is set.
+  /// Fixed width of the dropdown. Without it the dropdown fills the available
+  /// width, so give it a width or wrap it in `Expanded` inside a `Row`.
   final double? width;
 
   @override

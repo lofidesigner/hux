@@ -50,6 +50,36 @@ HuxOtpInput(
 )
 ```
 
+### OTP Input in a Form
+
+The OTP input is a form field, so `Form.validate()` checks it along with your other fields.
+
+```dart
+final formKey = GlobalKey<FormState>();
+
+Form(
+  key: formKey,
+  child: Column(
+    children: [
+      HuxOtpInput(
+        length: 6,
+        label: 'Verification Code',
+        validator: (value) =>
+            (value ?? '').length < 6 ? 'Enter all 6 digits' : null,
+      ),
+      HuxButton(
+        onPressed: () {
+          if (formKey.currentState!.validate()) {
+            // Submit the code
+          }
+        },
+        child: const Text('Verify'),
+      ),
+    ],
+  ),
+)
+```
+
 ### OTP Input with Different Length
 
 ```dart
@@ -74,6 +104,7 @@ HuxOtpInput(
 ### Validation Properties
 - `validator` - Form validation function that returns error text or null
 - `errorText` - Custom error message (overrides validator output)
+- `autovalidateMode` - When to run the validator (default: `AutovalidateMode.onUserInteraction`, so errors show as digits are typed, with or without a `Form`)
 
 ### Behavior Properties
 - `isDisabled` - Disables the input (default: false). Replaces the deprecated `enabled`.

@@ -78,7 +78,33 @@ HuxTimeInput.parse('18:45'); // TimeOfDay(hour: 18, minute: 45)
 HuxTimeInput.parse('25:00'); // null
 ```
 
+## Time Picker
+
+The clock button opens the Hux time picker. It shows the hour list first, scrolled to the current hour. Picking an hour switches to the minutes, and picking a minute closes the picker with the full time. The hour and minute in the picker's header can also be tapped to switch between the two lists.
+
+To open the picker from your own widget, call `showHuxTimePickerDialog`. Pass a `targetKey` to place it next to that widget instead of in the centre of the screen.
+
+```dart
+final buttonKey = GlobalKey();
+
+HuxButton(
+  key: buttonKey,
+  onPressed: () async {
+    final picked = await showHuxTimePickerDialog(
+      context: context,
+      initialTime: TimeOfDay.now(),
+      targetKey: buttonKey,
+    );
+    if (picked != null) setState(() => time = picked);
+  },
+  child: const Text('Pick a time'),
+)
+```
+
+It returns `null` if the picker is dismissed.
+
 ## Related Components
 
 - [HuxInput](/components/input) - The text field HuxTimeInput is built on
+- [HuxDateInput](/components/date-input) - The same kind of field for dates
 - [HuxDatePicker](/components/date-picker) - Date selection

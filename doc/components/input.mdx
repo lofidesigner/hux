@@ -81,14 +81,17 @@ HuxInput(
 - `label` - Optional field label text displayed above the input
 - `hint` - Placeholder text displayed inside the input when empty
 - `controller` - TextEditingController for managing input state
+- `initialValue` - Starting text when no `controller` is given
 - `focusNode` - FocusNode for managing input focus, useful with widgets such as `RawAutocomplete`
 - `onChanged` - Callback triggered when the input value changes
 - `onSubmitted` - Callback triggered when the user submits the input
+- `onTap` - Callback triggered when the input is tapped
 
 ### Validation Properties
 - `validator` - Form validation function that returns error text or null
 - `errorText` - Custom error message (overrides validator output)
 - `helperText` - Helper text displayed below the input
+- `autovalidateMode` - When to run the validator (default: `AutovalidateMode.disabled`, so errors show when the enclosing `Form` is validated)
 
 ### Icon Properties
 - `prefixIcon` - Icon displayed at the beginning of the input
@@ -98,17 +101,23 @@ HuxInput(
 ### Behavior Properties
 - `obscureText` - Whether to hide the input text (for passwords)
 - `isDisabled` - Disables the input (default: false). Replaces the deprecated `enabled`.
+- `readOnly` - Shows the value and lets it be selected, but not edited (default: false)
+- `autofocus` - Focuses the input when it first appears (default: false)
 - `maxLines` - Maximum number of text lines (default: 1)
+- `minLines` - Minimum number of text lines (default: 1)
+- `maxLength` - Maximum character length
+- `inputFormatters` - Formatters that restrict or reshape what the user types
 - `keyboardType` - Type of keyboard to display
 - `textInputAction` - Action button for the keyboard
 
 ### Layout Properties
 - `width` - Custom width (default: full width)
+- `height` - Height of a single-line input (default: 40px, matching a medium `HuxButton`). Pass `null` to let the input fit its content
 
 ## Styling & Dimensions
 
 ### Fixed Dimensions
-- **Height**: 40px (consistent across all inputs)
+- **Height**: 40px by default, so inputs line up with medium buttons. Helper and error text sit below the field and never squeeze it
 - **Border Radius**: 8px (rounded corners)
 - **Font Size**: 14px with 1.4 line height
 

@@ -134,6 +134,15 @@ HuxContextMenu(
 - **Web Optimization** - Proper browser context menu prevention
 - **Consistent Design** - Follows Hux UI design system
 - **Theme Aware** - Adapts to light and dark themes
+- **Keyboard Accessible** - Opens from the keyboard and is navigable without a mouse
+
+## Keyboard Navigation
+
+- Shift+F10 or the Menu key opens the menu for the focused widget
+- Arrow Down / Arrow Up move between items, skipping disabled ones
+- Typing a letter jumps to the next item starting with it
+- Enter or Space runs the focused item
+- Escape closes the menu
 
 ## Components
 
@@ -144,6 +153,7 @@ Main wrapper that handles context menu display and positioning.
 **Properties:**
 - `menuItems` - List of menu items and dividers
 - `child` - Widget that triggers the context menu
+- `isDisabled` - Stops the menu from opening (default: false). Replaces the deprecated `enabled`.
 
 ### HuxContextMenuItem
 
@@ -151,7 +161,7 @@ Individual menu item with icon, text, and interaction handling.
 
 **Properties:**
 - `text` - Menu item label
-- `icon` - Optional icon (FeatherIcons recommended)
+- `icon` - Optional icon (`LucideIcons` recommended)
 - `onTap` - Action callback
 - `isDisabled` - Whether the item is disabled
 - `isDestructive` - Whether the item represents a destructive action
