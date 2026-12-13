@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -81,6 +83,36 @@ void main() {
     await pressCommandK(tester);
 
     expect(find.byType(HuxCommand), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a page covered by another page does not open its palette',
+      (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigatorKey,
+        home: HuxCommandShortcuts.wrapper(
+          commands: commands,
+          child: const Scaffold(body: Text('Page')),
+        ),
+      ),
+    );
+    unawaited(navigatorKey.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('Other page')),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await pressCommandK(tester);
+    expect(find.text('Alpha'), findsNothing);
+
+    navigatorKey.currentState!.pop();
+    await tester.pumpAndSettle();
+    await pressCommandK(tester);
+    expect(find.text('Alpha'), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;
   });
 }

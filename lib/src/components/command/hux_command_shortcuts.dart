@@ -136,6 +136,11 @@ class _HuxCommandShortcutScopeState extends State<_HuxCommandShortcutScope> {
 
   bool _handleKey(KeyEvent event) {
     if (!mounted) return false;
+    // Inside a page, only react while that page is on top, so a covered page
+    // doesn't open its palette. Around MaterialApp there's no route and the
+    // shortcut stays app-wide.
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return false;
     final target = _paletteContext();
     if (target == null) return false;
     if (!HuxCommandShortcuts._isCommandK(event, Theme.of(target).platform)) {

@@ -273,5 +273,5 @@ Utility class for global keyboard shortcuts.
 
 #### Methods
 
-- `wrapper()` - Wraps your app so CMD+K / Ctrl+K opens the palette from anywhere, even when nothing has focus. Place it around `MaterialApp` or inside it
+- `wrapper()` - Wraps your app so CMD+K / Ctrl+K opens the palette from anywhere, even when nothing has focus. Place it around `MaterialApp` to make it app-wide, or inside a page so it only works while that page is on top
 - `handleKeyEvent()` - Returns a key event handler for custom integration. Its `context` must be inside `MaterialApp`, and it only runs while its listener has focus
