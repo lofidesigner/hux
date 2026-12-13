@@ -29,6 +29,7 @@ class HuxDateInput extends StatefulWidget {
   const HuxDateInput({
     super.key,
     this.controller,
+    this.focusNode,
     this.label,
     this.hint,
     this.helperText,
@@ -38,7 +39,10 @@ class HuxDateInput extends StatefulWidget {
     this.lastDate,
     this.format,
     this.placeholder,
+    @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
     this.enabled = true,
+    this.isDisabled = false,
+    this.readOnly = false,
     this.showCalendarIcon = true,
     this.allowManualInput = true,
     this.onDateChanged,
@@ -50,6 +54,9 @@ class HuxDateInput extends StatefulWidget {
 
   /// Controller for the text field
   final TextEditingController? controller;
+
+  /// Focus node for managing focus state of the text field
+  final FocusNode? focusNode;
 
   /// Label text displayed above the text field
   final String? label;
@@ -78,8 +85,20 @@ class HuxDateInput extends StatefulWidget {
   /// Placeholder text when no date is selected
   final String? placeholder;
 
-  /// Whether the text field is enabled for input
+  /// Whether the field accepts input.
+  @Deprecated('Use isDisabled instead. Will be removed in 2.0.')
   final bool enabled;
+
+  /// Whether the component is disabled. Matches the `isDisabled` flag used by
+  /// `HuxButton`, `HuxCheckbox`, `HuxSwitch` and the other Hux controls.
+  final bool isDisabled;
+
+  // ignore: deprecated_member_use_from_same_package
+  bool get _isEnabled => enabled && !isDisabled;
+
+  /// Whether the date can be changed. A read-only field keeps its normal
+  /// styling but blocks typing and hides the calendar button.
+  final bool readOnly;
 
   /// Whether to show the calendar icon button
   final bool showCalendarIcon;
@@ -96,7 +115,9 @@ class HuxDateInput extends StatefulWidget {
   /// Validator function for form validation
   final String? Function(DateTime?)? validator;
 
-  /// When to show validation errors
+  /// When to show validation errors. Defaults to
+  /// [AutovalidateMode.onUserInteraction], so errors show as the user types,
+  /// with or without an enclosing [Form].
   final AutovalidateMode autovalidateMode;
 
   /// Width of the text field (optional, defaults to full width)
@@ -107,17 +128,18 @@ class HuxDateInput extends StatefulWidget {
 }
 
 class _HuxDateInputState extends State<HuxDateInput> {
-  late TextEditingController _controller;
+  TextEditingController? _ownedController;
+
+  TextEditingController get _controller =>
+      widget.controller ?? (_ownedController ??= TextEditingController());
   DateTime? _selectedDate;
   String? _errorText;
 
   @override
   void initState() {
     super.initState();
-    _controller = widget.controller ?? TextEditingController();
     _selectedDate = widget.initialDate;
     _updateControllerText();
-    _controller.addListener(_onControllerChanged);
   }
 
   @override
@@ -127,16 +149,11 @@ class _HuxDateInputState extends State<HuxDateInput> {
       _selectedDate = widget.initialDate;
       _updateControllerText();
     }
-    if (widget.controller != oldWidget.controller) {
-      _controller = widget.controller ?? _controller;
-    }
   }
 
   @override
   void dispose() {
-    if (widget.controller == null) {
-      _controller.dispose();
-    }
+    _ownedController?.dispose();
     super.dispose();
   }
 
@@ -177,14 +194,12 @@ class _HuxDateInputState extends State<HuxDateInput> {
     // Auto-format the input with '/' symbols
     final formattedValue = _autoFormatDateInput(value);
 
-    // Update the controller with formatted text (without triggering onChanged again)
+    // Setting the controller value doesn't fire onChanged, so no loop
     if (formattedValue != value) {
-      _controller.removeListener(_onControllerChanged);
-      _controller.text = formattedValue;
-      _controller.selection = TextSelection.fromPosition(
-        TextPosition(offset: formattedValue.length),
+      _controller.value = TextEditingValue(
+        text: formattedValue,
+        selection: TextSelection.collapsed(offset: formattedValue.length),
       );
-      _controller.addListener(_onControllerChanged);
     }
 
     try {
@@ -237,10 +252,6 @@ class _HuxDateInputState extends State<HuxDateInput> {
     }
   }
 
-  void _onControllerChanged() {
-    // This prevents infinite loops when updating the controller
-  }
-
   String _formatDateForError(DateTime date) {
     final format = widget.format ?? _getDefaultFormat();
     return format.format(date);
@@ -289,18 +300,22 @@ class _HuxDateInputState extends State<HuxDateInput> {
 
     return HuxInput(
       controller: _controller,
+      focusNode: widget.focusNode,
       label: widget.label,
       width: widget.width,
       hint: widget.hint ?? widget.placeholder ?? 'MM/DD/YYYY',
       errorText: effectiveErrorText,
       helperText: effectiveErrorText == null ? effectiveHelperText : null,
-      suffixIcon: widget.showCalendarIcon ? _buildCalendarIcon(context) : null,
+      suffixIcon:
+          widget.showCalendarIcon && widget._isEnabled && !widget.readOnly
+              ? _buildCalendarIcon(context)
+              : null,
       // Fit the 28px calendar button inside HuxInput's icon slot
       iconSize: 28,
       maxLines: 1,
       minLines: 1,
-      enabled: widget.enabled,
-      readOnly: !widget.allowManualInput,
+      isDisabled: !widget._isEnabled,
+      readOnly: widget.readOnly || !widget.allowManualInput,
       onChanged: _handleTextChanged,
       onSubmitted: _handleSubmitted,
       validator: (_) => _validateDate(_selectedDate),

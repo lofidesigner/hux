@@ -1,6 +1,6 @@
 name: hux
 description: An open-source state of the art UI library for Flutter
-version: 1.2.1
+version: 1.3.0
 homepage: https://github.com/lofidesigner/hux
 repository: https://github.com/lofidesigner/hux
 issue_tracker: https://github.com/lofidesigner/hux/issues
@@ -42,14 +42,15 @@ screenshots:
     path: screenshots/hux-tooltip.png
 
 environment:
-  sdk: '>=3.4.0 <4.0.0'
-  flutter: ">=3.22.0"
+  sdk: '>=3.6.0 <4.0.0'
+  # Color.withValues and Color.r/g/b require Flutter 3.27
+  flutter: ">=3.27.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  cristalyse: ^1.17.6
-  lucide_icons_flutter: ^3.1.14+1
+  cristalyse: ^2.1.0
+  lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
   flutter_test:

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../theme/hux_tokens.dart';
 import '../buttons/hux_button.dart';
+import '../../theme/hux_spacing.dart';
 
 /// Visual variants for HuxSnackbar.
 enum HuxSnackbarVariant {
@@ -135,7 +136,7 @@ class HuxSnackbar {
     return Container(
       width: 400,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(HuxRadius.xxl),
         boxShadow: [
           BoxShadow(
             color: Theme.of(context).brightness == Brightness.dark
@@ -147,7 +148,7 @@ class HuxSnackbar {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(HuxRadius.xxl),
         child: BackdropFilter(
           filter: ImageFilter.blur(
             sigmaX: Theme.of(context).brightness == Brightness.dark ? 10 : 5,
@@ -158,7 +159,7 @@ class HuxSnackbar {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: _getContainerBackgroundColor(context),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HuxRadius.xxl),
               border: Border.all(
                 color: _getBorderColor(context),
                 width: 1, // Consistent with Hux border width
@@ -235,7 +236,7 @@ class HuxSnackbar {
                             close();
                             onDismiss?.call();
                           },
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(HuxRadius.md),
                           child: SizedBox(
                             width: 48,
                             height: 48,
@@ -318,7 +319,7 @@ class HuxSnackbar {
       case HuxSnackbarVariant.success:
         return HuxTokens.borderSecondary(context);
       case HuxSnackbarVariant.warning:
-        return const Color(0xFFF59E0B); // Amber border
+        return HuxTokens.warning(context);
       case HuxSnackbarVariant.error:
         return HuxTokens.borderSecondary(context);
     }
@@ -331,7 +332,7 @@ class HuxSnackbar {
       case HuxSnackbarVariant.success:
         return HuxTokens.textSuccess(context);
       case HuxSnackbarVariant.warning:
-        return const Color(0xFFF59E0B); // Amber icon
+        return HuxTokens.textWarning(context);
       case HuxSnackbarVariant.error:
         return HuxTokens.textDestructive(context);
     }
@@ -346,7 +347,7 @@ class HuxSnackbar {
       case HuxSnackbarVariant.success:
         return HuxTokens.textSuccess(context);
       case HuxSnackbarVariant.warning:
-        return const Color(0xFFF59E0B);
+        return HuxTokens.textWarning(context);
       case HuxSnackbarVariant.error:
         return HuxTokens.textDestructive(context);
     }

@@ -81,7 +81,7 @@ HuxTextarea(
 - `helperText` - Helper text displayed below the textarea
 
 ### Behavior Properties
-- `enabled` - Whether the textarea is interactive (default: true)
+- `isDisabled` - Disables the textarea (default: false). Replaces the deprecated `enabled`.
 - `minLines` - Minimum number of text lines (default: 3)
 - `maxLines` - Maximum number of text lines (default: 6)
 - `maxLength` - Maximum character length
@@ -156,7 +156,7 @@ Form(
 HuxTextarea(
   label: 'Notes',
   hint: 'This field is disabled',
-  enabled: false,
+  isDisabled: true,
   minLines: 3,
   maxLines: 6,
 )

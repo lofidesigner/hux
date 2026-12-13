@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/hux_tokens.dart';
 import '../components/buttons/hux_button.dart';
+import '../theme/hux_spacing.dart';
 
 /// Inline dropdown date picker anchored to a trigger button.
 ///
@@ -700,7 +701,7 @@ class _HuxDatePickerPanelState extends State<_HuxDatePickerPanel> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: HuxTokens.surfaceElevated(context),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(HuxRadius.xl),
                 border:
                     Border.all(color: HuxTokens.buttonSecondaryBorder(context)),
                 boxShadow: [
@@ -1310,7 +1311,7 @@ class _DayCellState extends State<_DayCell> {
           margin: const EdgeInsets.all(1),
           decoration: BoxDecoration(
             color: _getBackgroundColor(),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(HuxRadius.md),
             border: _getBorder(),
           ),
           child: Center(
@@ -1417,7 +1418,7 @@ class _NavigationButtonState extends State<_NavigationButton> {
               height: 32,
               decoration: BoxDecoration(
                 color: _getBackgroundColor(),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(HuxRadius.md),
                 border: Border.all(
                   color: _isFocused
                       ? HuxTokens.primary(context).withValues(alpha: 0.6)
@@ -1495,7 +1496,7 @@ class _PickerOptionButtonState extends State<_PickerOptionButton> {
         duration: const Duration(milliseconds: 120),
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(HuxRadius.lg),
           border: Border.all(
             color: _isFocused
                 ? HuxTokens.primary(context).withValues(alpha: 0.6)

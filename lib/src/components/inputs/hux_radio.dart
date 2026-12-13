@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../theme/hux_tokens.dart';
+import '../../theme/hux_spacing.dart';
 
 /// HuxRadio is a customizable radio button component with consistent styling
 /// that follows the Hux design system patterns.
@@ -98,7 +99,7 @@ class _HuxRadioState<T> extends State<HuxRadio<T>> {
                     duration: const Duration(milliseconds: 120),
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(HuxRadius.full),
                       border: Border.all(
                         color: _isFocused
                             ? HuxTokens.primary(context).withValues(alpha: 0.6)

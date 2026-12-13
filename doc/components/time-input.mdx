@@ -1,0 +1,84 @@
+---
+title: 'Time Input'
+description: 'Text field for entering a time, with an optional clock picker'
+---
+
+## Overview
+
+HuxTimeInput is a time field built on [HuxInput](/components/input). Users can type a time in 24-hour `HH:mm` format (the colon is added for them) or open the Hux time picker with the clock button. Picking an hour moves straight on to the minutes, so both can be set in one go.
+
+## Basic Usage
+
+### Simple Time Input
+
+```dart
+HuxTimeInput(
+  label: 'Start time',
+  initialTime: const TimeOfDay(hour: 9, minute: 30),
+  onTimeChanged: (time) => setState(() => startTime = time),
+)
+```
+
+### Picker Only
+
+Turn off typing so the time can only be chosen from the picker. Tapping the field opens it.
+
+```dart
+HuxTimeInput(
+  label: 'Reminder',
+  allowManualInput: false,
+  onTimeChanged: (time) => reminder = time,
+)
+```
+
+### With Validation
+
+```dart
+HuxTimeInput(
+  label: 'Opening time',
+  validator: (time) {
+    if (time == null) return 'Enter a time';
+    if (time.hour < 8) return 'We open at 08:00';
+    return null;
+  },
+)
+```
+
+Invalid text such as `25:00` shows an error and reports `null` through `onTimeChanged`.
+
+## Properties
+
+### Core Properties
+- `label` - Optional label displayed above the field
+- `hint` - Placeholder text (default: `HH:MM`)
+- `initialTime` - Time shown when the field is first built
+- `controller` - TextEditingController for the field text
+- `focusNode` - FocusNode for managing focus
+- `onTimeChanged` - Called with the parsed time whenever it changes, or `null` when the text isn't a valid time
+- `onTimeSubmitted` - Called when the user submits the field
+
+### Validation Properties
+- `validator` - Receives the parsed time (or `null`) and returns error text or null
+- `autovalidateMode` - When to run the validator (default: `AutovalidateMode.disabled`)
+- `errorText` - Custom error message
+- `helperText` - Helper text displayed below the field
+
+### Behavior Properties
+- `isDisabled` - Disables the field and hides the clock button (default: false)
+- `readOnly` - Keeps normal styling but blocks changes and hides the clock button (default: false)
+- `allowManualInput` - Whether the time can be typed (default: true)
+- `showClockIcon` - Whether to show the clock button (default: true)
+- `width` - Fixed width; the field fills its parent when null
+
+## Formatting Helpers
+
+```dart
+HuxTimeInput.format(const TimeOfDay(hour: 7, minute: 5)); // '07:05'
+HuxTimeInput.parse('18:45'); // TimeOfDay(hour: 18, minute: 45)
+HuxTimeInput.parse('25:00'); // null
+```
+
+## Related Components
+
+- [HuxInput](/components/input) - The text field HuxTimeInput is built on
+- [HuxDatePicker](/components/date-picker) - Date selection

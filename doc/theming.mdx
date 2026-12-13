@@ -251,6 +251,99 @@ HuxButton(
 )
 ```
 
+## Customizing Hux Tokens
+
+Add a `HuxThemeData` extension to your theme to change Hux colours and typography everywhere. Every field is optional: anything you leave out keeps the Hux default, which adapts to light and dark mode. Set the extension on both themes so each mode can have its own values.
+
+```dart
+MaterialApp(
+  theme: HuxTheme.lightTheme.copyWith(
+    extensions: const [
+      HuxThemeData(
+        primary: Color(0xFF665CFF),
+        surfaceHover: Color(0xFFF1F0FF),
+        typography: HuxTypographyData(fontFamily: 'Inter'),
+      ),
+    ],
+  ),
+  darkTheme: HuxTheme.darkTheme.copyWith(
+    extensions: const [
+      HuxThemeData(
+        primary: Color(0xFF8F88FF),
+        typography: HuxTypographyData(fontFamily: 'Inter'),
+      ),
+    ],
+  ),
+)
+```
+
+Every component reads its colours through `HuxTokens` and its text styles through `HuxTypography`, so overrides reach the whole library, and your own widgets too if they use the same tokens.
+
+Every `HuxTokens` colour can be overridden. Tokens built from others follow them: `focus`, `tabIndicator` and `tabActiveText` follow `primary`, and `surfaceSelected` is a tint of `primary` unless you set it.
+
+## Typography
+
+`HuxTypography` is the Hux type scale. Styles carry size, weight and font; add the colour from `HuxTokens`:
+
+```dart
+Text(
+  'Settings',
+  style: HuxTypography.title(context)
+      .copyWith(color: HuxTokens.textPrimary(context)),
+)
+```
+
+| Style | Default | Used for |
+|-------|---------|----------|
+| `heading` | 24px semibold | Page and empty-state headings |
+| `title` | 18px semibold | Dialog, sheet and card titles |
+| `subtitle` | 16px semibold | Section titles |
+| `body` | 14px regular | Body text, values, descriptions |
+| `label` | 14px medium | Buttons, menu items, field labels |
+| `small` | 12px regular | Helper text, captions |
+| `labelSmall` | 12px medium | Badges, table headers |
+| `code` | 10px monospace | Keyboard shortcuts |
+
+Change the font for every step with `fontFamily`, or adjust single steps. Each style you pass is merged over the default:
+
+```dart
+HuxThemeData(
+  typography: HuxTypographyData(
+    fontFamily: 'Inter',
+    body: TextStyle(fontSize: 15),
+    label: TextStyle(fontWeight: FontWeight.w600),
+  ),
+)
+```
+
+Without a `fontFamily`, Hux uses the font of your app's `TextTheme`.
+
+## Radius and Spacing
+
+Use `HuxRadius` and `HuxSpacing` in your own widgets to match Hux components:
+
+| `HuxRadius` | Value | | `HuxSpacing` | Value |
+|-------------|-------|-|--------------|-------|
+| `xs` | 2 | | `xxs` | 2 |
+| `sm` | 4 | | `xs` | 4 |
+| `md` | 8 | | `xsm` | 6 |
+| `lg` | 10 | | `sm` | 8 |
+| `xl` | 12 | | `md` | 12 |
+| `xxl` | 16 | | `lg` | 16 |
+| `full` | 999 | | `xl` | 20 |
+| | | | `xxl` | 24 |
+| | | | `xxxl` | 32 |
+
+```dart
+Container(
+  padding: const EdgeInsets.all(HuxSpacing.lg),
+  decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(HuxRadius.md),
+    border: Border.all(color: HuxTokens.borderSecondary(context)),
+  ),
+)
+```
+
 ## Advanced Theming
 
 ### Custom Theme Extensions
@@ -396,12 +489,15 @@ class ThemeAwareWidget extends StatelessWidget {
 
 ### Token Categories
 
-- **Text**: Primary, Secondary, Tertiary, Disabled, Inverted
-- **Surface**: Primary, Secondary, Elevated, Hover
-- **Border**: Primary, Secondary, Destructive, Success
-- **Button**: Secondary Background, Secondary Text, Secondary Border
+- **Text**: Primary, Secondary, Tertiary, Disabled, Invert
+- **Surface**: Primary, Secondary, Elevated, Hover, Selected, Overlay
+- **Border**: Primary, Secondary
+- **Status**: Destructive, Success, Warning, Info (each with accent, text and surface tokens)
+- **Button**: Primary Hover, Secondary Background, Secondary Text, Secondary Border
 - **Icon**: Primary, Secondary
+- **Tab**: Active Background, Hover Background (plus tokens that follow Primary, Text and Border)
 - **Chart**: Grid, Axis, Axis Text
+- **Utility**: Focus, Overlay, Shadow
 
 ## Examples
 

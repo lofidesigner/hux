@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/hux_tokens.dart';
 import '../../utils/hux_wcag.dart';
 import '../buttons/hux_button.dart';
+import '../../theme/hux_spacing.dart';
 
 /// HuxToggle is a two-state button component that can be toggled on/off.
 /// Commonly used for formatting controls (bold, italic) or feature toggles.
@@ -95,9 +96,9 @@ class _HuxToggleState extends State<HuxToggle> {
       label: widget.label ?? widget.semanticLabel,
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(HuxRadius.lg),
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(HuxRadius.lg),
           onTap: isEnabled ? () => widget.onChanged?.call(!widget.value) : null,
           onFocusChange: (isFocused) {
             if (_isFocused != isFocused) {
@@ -135,7 +136,7 @@ class _HuxToggleState extends State<HuxToggle> {
               duration: const Duration(milliseconds: 120),
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(HuxRadius.xl),
                 border: Border.all(
                   color: _isFocused
                       ? HuxTokens.primary(context).withValues(alpha: 0.6)
@@ -152,7 +153,7 @@ class _HuxToggleState extends State<HuxToggle> {
                 ),
                 decoration: BoxDecoration(
                   color: _getBackgroundColor(context),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(HuxRadius.lg),
                   border: Border.all(
                     color: _getBorderColor(context),
                     width: 1,

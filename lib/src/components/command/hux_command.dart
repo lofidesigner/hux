@@ -4,6 +4,7 @@ import '../../theme/hux_tokens.dart';
 import 'hux_command_item.dart';
 
 import 'hux_kbd.dart';
+import '../../theme/hux_spacing.dart';
 
 /// HuxCommand is a command palette component that provides quick access
 /// to commands via search and keyboard shortcuts.
@@ -174,7 +175,7 @@ class _HuxCommandState extends State<HuxCommand> {
                       width: 600,
                       decoration: BoxDecoration(
                         color: HuxTokens.surfaceElevated(context),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(HuxRadius.xxl),
                         border: Border.all(
                           color: HuxTokens.borderPrimary(context),
                           width: 1,
@@ -257,10 +258,10 @@ class _HuxCommandState extends State<HuxCommand> {
       BuildContext context, HuxCommandItem command, bool isSelected) {
     return Material(
       color: isSelected ? HuxTokens.surfaceHover(context) : Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(HuxRadius.xl),
       child: InkWell(
         onTap: () => _executeCommand(command),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(HuxRadius.xl),
         splashFactory: NoSplash.splashFactory,
         overlayColor: WidgetStateProperty.resolveWith<Color?>(
           (Set<WidgetState> states) {

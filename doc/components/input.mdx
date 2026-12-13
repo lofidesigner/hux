@@ -97,7 +97,7 @@ HuxInput(
 
 ### Behavior Properties
 - `obscureText` - Whether to hide the input text (for passwords)
-- `enabled` - Whether the input is interactive
+- `isDisabled` - Disables the input (default: false). Replaces the deprecated `enabled`.
 - `maxLines` - Maximum number of text lines (default: 1)
 - `keyboardType` - Type of keyboard to display
 - `textInputAction` - Action button for the keyboard
@@ -175,6 +175,36 @@ HuxInput(
     Learn form validation best practices
   </Card>
 </CardGroup>
+
+## Building Custom Fields
+
+HuxInput, HuxTextarea, HuxDateInput, HuxTimeInput, HuxOtpInput and HuxDropdown share the same building blocks. Use them to make your own fields match:
+
+- `HuxField` - Stacks a label, your control and helper or error text, with Hux spacing
+- `HuxFieldLabel` - The label text above a field
+- `HuxFieldMessage` - Helper or error text below a field. Errors are announced by screen readers.
+- `HuxFieldStyle` - The shared radius, text style and `InputDecoration` used by Hux text fields
+
+```dart
+HuxField(
+  label: 'Colour',
+  helperText: 'Used for your avatar',
+  errorText: colourError,
+  child: MyColourSwatches(value: colour, onChanged: setColour),
+)
+```
+
+```dart
+TextField(
+  style: HuxFieldStyle.textStyle,
+  decoration: HuxFieldStyle.decoration(
+    context,
+    enabled: true,
+    hintText: 'Search…',
+    errorText: error,
+  ),
+)
+```
 
 ## Related Components
 

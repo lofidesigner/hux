@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/hux_tokens.dart';
 import '../buttons/hux_button.dart';
+import '../../theme/hux_spacing.dart';
 
 /// Size variants for HuxBottomSheet.
 enum HuxBottomSheetSize {
@@ -129,7 +130,7 @@ class HuxBottomSheet extends StatelessWidget {
         height: 4,
         decoration: BoxDecoration(
           color: HuxTokens.borderPrimary(context),
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(HuxRadius.xs),
         ),
       ),
     );
@@ -447,7 +448,7 @@ class _ActionSheetTile extends StatelessWidget {
                 Navigator.of(context).pop();
                 action.onTap();
               },
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(HuxRadius.xl),
         splashColor: HuxTokens.surfaceHover(context),
         highlightColor: HuxTokens.surfaceHover(context),
         child: Padding(

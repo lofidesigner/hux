@@ -117,7 +117,7 @@ void main() {
               value: null,
               onChanged: (value) => selectedValue = value,
               placeholder: 'Select',
-              enabled: false,
+              isDisabled: true,
             ),
           ),
         ),
@@ -275,6 +275,42 @@ void main() {
 
       expect(find.byIcon(Icons.person), findsOneWidget);
       expect(find.byIcon(Icons.settings), findsOneWidget);
+    });
+    testWidgets('onUserInteraction clears the error after a valid pick',
+        (tester) async {
+      final formKey = GlobalKey<FormState>();
+      String? value;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: HuxTheme.lightTheme,
+          home: Scaffold(
+            body: Form(
+              key: formKey,
+              child: StatefulBuilder(
+                builder: (context, setState) => HuxDropdown<String>(
+                  items: items,
+                  value: value,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  validator: (v) => v == null ? 'Required' : null,
+                  onChanged: (v) => setState(() => value = v),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      formKey.currentState!.validate();
+      await tester.pump();
+      expect(find.text('Required'), findsOneWidget);
+
+      await tester.tap(find.byType(HuxButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Item 2').last);
+      await tester.pumpAndSettle();
+
+      expect(value, 'item2');
+      expect(find.text('Required'), findsNothing);
     });
   });
 }

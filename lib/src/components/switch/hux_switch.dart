@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../theme/hux_tokens.dart';
+import '../../theme/hux_spacing.dart';
 
 /// HuxSwitch is a toggle switch component with smooth animations that follows
 /// the Hux design system patterns.
@@ -91,7 +92,7 @@ class _HuxSwitchState extends State<HuxSwitch> {
                   width: 2,
                   strokeAlign: BorderSide.strokeAlignOutside,
                 ),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(HuxRadius.xl),
               ),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),

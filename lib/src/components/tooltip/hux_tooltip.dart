@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/hux_tokens.dart';
+import '../../theme/hux_spacing.dart';
 
 /// HuxTooltip is a customizable tooltip component that provides additional context
 /// when hovering over or long-pressing on widgets.
@@ -177,7 +178,7 @@ class _HuxTooltipState extends State<HuxTooltip> {
       decoration: widget.decoration ??
           BoxDecoration(
             color: effectiveBackgroundColor,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(HuxRadius.md),
             border: Border.all(
               color: HuxTokens.borderPrimary(context),
               width: 1,

@@ -76,7 +76,7 @@ HuxOtpInput(
 - `errorText` - Custom error message (overrides validator output)
 
 ### Behavior Properties
-- `enabled` - Whether the input is interactive (default: true)
+- `isDisabled` - Disables the input (default: false). Replaces the deprecated `enabled`.
 - `obscureText` - Whether to hide the digits (for security, default: false)
 - `autofocus` - Whether to automatically focus the first field (default: false)
 - `width` - Custom width (optional, defaults to full width)
@@ -191,7 +191,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
           label: 'Enter Verification Code',
           helperText: 'We sent a code to your email',
           autofocus: true,
-          enabled: !_isVerifying,
+          isDisabled: _isVerifying,
           onCompleted: _verifyOtp,
           validator: (value) {
             if (value == null || value.isEmpty) {

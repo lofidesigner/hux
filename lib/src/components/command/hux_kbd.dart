@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/hux_tokens.dart';
+import '../../theme/hux_spacing.dart';
+import '../../theme/hux_typography.dart';
 
 /// HuxKBD is a component for displaying keyboard shortcuts or keys.
 ///
@@ -25,16 +27,12 @@ class HuxKBD extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: HuxTokens.surfaceSecondary(context),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(HuxRadius.sm),
       ),
       child: Text(
         shortcut,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: HuxTokens.textTertiary(context),
-              fontFamily: 'monospace',
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-            ),
+        style: HuxTypography.code(context)
+            .copyWith(color: HuxTokens.textTertiary(context)),
       ),
     );
   }
