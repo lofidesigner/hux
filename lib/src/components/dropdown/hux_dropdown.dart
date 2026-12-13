@@ -101,6 +101,7 @@ class HuxDropdown<T> extends StatefulWidget {
 
 class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
   final GlobalKey _buttonKey = GlobalKey();
+  final _fieldKey = GlobalKey<FormFieldState<T>>();
   bool _isOpen = false;
 
   /// Returns the currently selected item, or null if no value is selected
@@ -262,6 +263,8 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
       setState(() => _isOpen = false);
       if (selectedValue != null) {
         widget.onChanged?.call(selectedValue);
+        // Marks the field as interacted with, so onUserInteraction validates
+        _fieldKey.currentState?.didChange(selectedValue);
       }
     }
   }
@@ -324,6 +327,8 @@ class _HuxDropdownState<T> extends State<HuxDropdown<T>> {
     }
 
     return FormField<T>(
+      key: _fieldKey,
+      initialValue: widget.value,
       // Read the live value so external changes are validated too
       validator: (_) => widget.validator!(widget.value),
       autovalidateMode: widget.autovalidateMode,

@@ -22,7 +22,6 @@
 ### Changed
 
 - **`isDisabled`**: `HuxInput`, `HuxTextarea`, `HuxDateInput`, `HuxOtpInput`, `HuxDropdown` and `HuxContextMenu` now take `isDisabled`, like the other Hux controls
-- **HuxDateInput**: `autovalidateMode` now defaults to `AutovalidateMode.disabled`, matching the other inputs. Pass `AutovalidateMode.onUserInteraction` for the previous behaviour
 - **Time picker**: Choosing an hour now moves on to the minutes instead of closing the picker; choosing a minute returns the full time. The hour and minute lists open scrolled to the current value
 - **Warning colours**: Light-mode warning text uses a darker amber that meets WCAG AA contrast, and alerts and snackbars use the new warning tokens
 - **Input layout**: Helper and error text no longer squeeze the field; inputs keep a consistent 40px height

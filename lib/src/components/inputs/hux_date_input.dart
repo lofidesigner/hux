@@ -48,7 +48,7 @@ class HuxDateInput extends StatefulWidget {
     this.onDateChanged,
     this.onDateSubmitted,
     this.validator,
-    this.autovalidateMode = AutovalidateMode.disabled,
+    this.autovalidateMode = AutovalidateMode.onUserInteraction,
     this.width,
   });
 
@@ -116,8 +116,8 @@ class HuxDateInput extends StatefulWidget {
   final String? Function(DateTime?)? validator;
 
   /// When to show validation errors. Defaults to
-  /// [AutovalidateMode.disabled] like [HuxInput]; errors then show when the
-  /// enclosing [Form] is validated.
+  /// [AutovalidateMode.onUserInteraction], so errors show as the user types,
+  /// with or without an enclosing [Form].
   final AutovalidateMode autovalidateMode;
 
   /// Width of the text field (optional, defaults to full width)

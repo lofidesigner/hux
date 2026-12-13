@@ -35,7 +35,7 @@ class HuxOtpInput extends StatefulWidget {
     this.onCompleted,
     this.validator,
     this.autofocus = false,
-    this.autovalidateMode = AutovalidateMode.disabled,
+    this.autovalidateMode = AutovalidateMode.onUserInteraction,
     this.width,
   }) : assert(length > 0, 'length must be > 0');
 
@@ -77,8 +77,9 @@ class HuxOtpInput extends StatefulWidget {
   /// Whether to automatically focus the first field
   final bool autofocus;
 
-  /// When to run [validator]. Defaults to [AutovalidateMode.disabled], so
-  /// errors show when the enclosing [Form] is validated, like `HuxInput`.
+  /// When to run [validator]. Defaults to
+  /// [AutovalidateMode.onUserInteraction], so errors show as digits are typed,
+  /// with or without an enclosing [Form].
   final AutovalidateMode autovalidateMode;
 
   /// Width of the OTP input container (optional, defaults to full width)

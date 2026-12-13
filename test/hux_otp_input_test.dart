@@ -28,5 +28,25 @@ void main() {
 
       expect(find.byType(TextField), findsNWidgets(4));
     });
+
+    testWidgets('shows validator errors as digits are typed, without a Form',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: HuxOtpInput(
+              length: 4,
+              validator: (v) => (v ?? '').length < 4 ? 'Too short' : null,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Too short'), findsNothing);
+
+      await tester.enterText(find.byType(TextField).first, '1');
+      await tester.pump();
+
+      expect(find.text('Too short'), findsOneWidget);
+    });
   });
 }

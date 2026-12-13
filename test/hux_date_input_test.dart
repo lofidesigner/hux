@@ -142,6 +142,26 @@ void main() {
       expect(find.text('Medium'), findsOneWidget);
       expect(find.text('Large'), findsOneWidget);
     });
+
+    testWidgets('shows validator errors as the user types, without a Form',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: HuxDateInput(
+              onDateChanged: (_) {},
+              validator: (date) => date == null ? 'Enter a valid date' : null,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Enter a valid date'), findsNothing);
+
+      await tester.enterText(find.byType(TextFormField), '12');
+      await tester.pump();
+
+      expect(find.text('Enter a valid date'), findsOneWidget);
+    });
   });
 
   group('DateFormat', () {
