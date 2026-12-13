@@ -10,6 +10,7 @@ class SidebarHeader extends StatelessWidget {
   final VoidCallback onThemeToggle;
   final String selectedTheme;
   final ValueChanged<String> onThemeChanged;
+  final TextEditingController searchController;
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<String> onSearchSubmitted;
 
@@ -19,6 +20,7 @@ class SidebarHeader extends StatelessWidget {
     required this.onThemeToggle,
     required this.selectedTheme,
     required this.onThemeChanged,
+    required this.searchController,
     required this.onSearchChanged,
     required this.onSearchSubmitted,
   });
@@ -235,6 +237,7 @@ class SidebarHeader extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               HuxInput(
+                controller: searchController,
                 hint: 'Search components',
                 prefixIcon: const Icon(LucideIcons.search),
                 textInputAction: TextInputAction.search,

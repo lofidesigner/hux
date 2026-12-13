@@ -171,6 +171,10 @@ class _MyHomePageState extends State<MyHomePage> {
   String? _selectedItemId;
   String _sidebarQuery = '';
 
+  /// Owned here so the typed search survives the sidebar moving between the
+  /// drawer and the side panel when the window is resized.
+  final _sidebarSearchController = TextEditingController();
+
   /// Sidebar items whose label matches the search query.
   List<HuxSidebarItemData> get _visibleItems {
     final query = _sidebarQuery.trim().toLowerCase();
@@ -181,9 +185,12 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   /// Jumps to the first match when Enter is pressed in the search field.
-  void _onSidebarSearchSubmitted(String _) {
+  /// Returns whether a match was found.
+  bool _onSidebarSearchSubmitted(String _) {
     final matches = _visibleItems;
-    if (matches.isNotEmpty) _onSidebarItemSelected(matches.first.id);
+    if (matches.isEmpty) return false;
+    _onSidebarItemSelected(matches.first.id);
+    return true;
   }
 
   /// App commands plus one "go to" command per component section.
@@ -208,6 +215,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _sidebarSearchController.dispose();
     _sidebarScopeNode.dispose();
     _contentScopeNode.dispose();
     super.dispose();
@@ -409,9 +417,14 @@ class _MyHomePageState extends State<MyHomePage> {
                         themeMode: widget.themeMode,
                         onThemeToggle: widget.onThemeToggle,
                         selectedTheme: _selectedTheme,
+                        searchController: _sidebarSearchController,
                         onSearchChanged: (query) =>
                             setState(() => _sidebarQuery = query),
-                        onSearchSubmitted: _onSidebarSearchSubmitted,
+                        onSearchSubmitted: (query) {
+                          if (_onSidebarSearchSubmitted(query)) {
+                            _scaffoldKey.currentState?.closeDrawer();
+                          }
+                        },
                         onThemeChanged: (theme) {
                           setState(() {
                             _selectedTheme = theme;
@@ -469,6 +482,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           themeMode: widget.themeMode,
                           onThemeToggle: widget.onThemeToggle,
                           selectedTheme: _selectedTheme,
+                          searchController: _sidebarSearchController,
                           onSearchChanged: (query) =>
                               setState(() => _sidebarQuery = query),
                           onSearchSubmitted: _onSidebarSearchSubmitted,
