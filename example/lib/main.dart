@@ -10,6 +10,7 @@ import 'components/tabs_section.dart';
 import 'components/tab_view_section.dart';
 import 'components/otp_section.dart';
 import 'components/forms_section.dart';
+import 'components/menu_item_section.dart';
 import 'components/progress_section.dart';
 import 'components/bottom_sheet_section.dart';
 import 'components/buttons_section.dart';
@@ -104,6 +105,10 @@ class _MyAppState extends State<MyApp> {
         theme: HuxTheme.lightTheme,
         darkTheme: HuxTheme.darkTheme,
         themeMode: _themeMode,
+        // Stop at the ends instead of bouncing, as desktop apps usually do
+        scrollBehavior: const MaterialScrollBehavior().copyWith(
+          physics: const ClampingScrollPhysics(),
+        ),
         home: MyHomePage(
           themeMode: _themeMode,
           onThemeToggle: _toggleTheme,
@@ -145,6 +150,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   // Global keys for each section
   final _buttonsKey = GlobalKey();
+  final _menuItemKey = GlobalKey();
   final _textFieldsKey = GlobalKey();
   final _cardsKey = GlobalKey();
   final _chartsKey = GlobalKey();
@@ -287,6 +293,7 @@ class _MyHomePageState extends State<MyHomePage> {
       'cards': _cardsKey,
       'charts': _chartsKey,
       'context-menu': _contextMenuKey,
+      'menu-item': _menuItemKey,
       'checkbox': _checkboxesKey,
       'radio-buttons': _radioButtonsKey,
       'switch': _toggleSwitchesKey,
@@ -330,7 +337,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return LayoutBuilder(
+    final page = LayoutBuilder(
       builder: (context, constraints) {
         final isMobile = constraints.maxWidth < 768;
         final isTablet =
@@ -519,6 +526,14 @@ class _MyHomePageState extends State<MyHomePage> {
 
                                 const SizedBox(height: 32),
 
+                                // Menu Item Section
+                                MenuItemSection(
+                                  key: _menuItemKey,
+                                  onShowSnackBar: _showSnackBar,
+                                ),
+
+                                const SizedBox(height: 32),
+
                                 // Checkboxes Section
                                 CheckboxesSection(key: _checkboxesKey),
 
@@ -635,6 +650,20 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
         );
       },
+    );
+
+    // A colour preset restyles the whole app through HuxThemeData, so every
+    // component follows it, not only the ones given a primaryColor
+    if (_selectedTheme == 'default') return page;
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        extensions: [
+          ...theme.extensions.values.where((e) => e is! HuxThemeData),
+          HuxThemeData(primary: HuxColors.getPresetColor(_selectedTheme)),
+        ],
+      ),
+      child: page,
     );
   }
 

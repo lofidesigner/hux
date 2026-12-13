@@ -338,6 +338,28 @@ HuxDropdown<String>(
 )
 ```
 
+## In a Form
+
+Give the dropdown a `label` and a `validator` and it behaves like the other Hux fields: the label sits above it, and `Form.validate()` shows the error below it.
+
+```dart
+String? _country;
+
+HuxDropdown<String>(
+  label: 'Country',
+  helperText: 'Where you live',
+  placeholder: 'Choose a country',
+  value: _country,
+  items: const [
+    HuxDropdownItem(value: 'fr', child: Text('France')),
+    HuxDropdownItem(value: 'jp', child: Text('Japan')),
+  ],
+  validator: (value) => value == null ? 'Choose a country' : null,
+  autovalidateMode: AutovalidateMode.onUserInteraction,
+  onChanged: (value) => setState(() => _country = value),
+)
+```
+
 ## Using Item Widget as Value
 
 By default, HuxDropdown extracts and displays text from the selected item's widget. The `useItemWidgetAsValue` parameter allows you to display the complete item widget (including icons, badges, and complex layouts) as the selected value.
@@ -404,6 +426,12 @@ HuxDropdown(
 | `isDisabled` | `bool` | `false` | Disables the dropdown. Replaces the deprecated `enabled`. |
 | `maxHeight` | `double` | `200` | Maximum height of the dropdown panel |
 | `useItemWidgetAsValue` | `bool` | `false` | Display the complete item widget instead of extracting text |
+| `label` | `String?` | `null` | Label shown above the dropdown, like other Hux fields |
+| `helperText` | `String?` | `null` | Helper text shown below the dropdown |
+| `errorText` | `String?` | `null` | Error text shown below the dropdown; overrides `helperText` and the validator |
+| `validator` | `String? Function(T?)?` | `null` | Validation function; with it, the dropdown takes part in `Form.validate()` |
+| `autovalidateMode` | `AutovalidateMode` | `disabled` | When to run `validator`. `onUserInteraction` validates each time an item is picked |
+| `width` | `double?` | `null` | Fixed width; without it the dropdown fills the available width |
 
 ### HuxDropdownItem Properties
 
@@ -420,9 +448,11 @@ HuxDropdown includes several accessibility features:
 Text color is automatically calculated to ensure WCAG AA compliance (4.5:1 contrast ratio) against any background color.
 
 ### Keyboard Navigation
-- Arrow keys to navigate items
-- Enter/Space to open/close and select
-- Escape to close dropdown
+- Arrow Down or Arrow Up on the focused trigger opens the dropdown
+- Arrow Down / Arrow Up move between items
+- Typing a letter jumps to the next item starting with it
+- Enter or Space selects the focused item
+- Escape closes the dropdown without changing the selection
 
 ### Focus States
 Proper focus management and visible focus indicators.

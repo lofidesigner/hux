@@ -1,0 +1,94 @@
+---
+title: 'Date Input'
+description: 'Text field for entering a date, with an optional calendar picker'
+---
+
+## Overview
+
+HuxDateInput is a date field built on [HuxInput](/components/input). Users can type a date, with the separators added for them, or pick one from the [HuxDatePicker](/components/date-picker) calendar with the button at the end of the field.
+
+## Basic Usage
+
+### Simple Date Input
+
+```dart
+HuxDateInput(
+  label: 'Birth date',
+  onDateChanged: (date) => setState(() => birthDate = date),
+)
+```
+
+### Custom Format and Range
+
+```dart
+HuxDateInput(
+  label: 'Start date',
+  format: const DateFormat('yyyy-MM-dd'),
+  hint: 'YYYY-MM-DD',
+  firstDate: DateTime.now(),
+  lastDate: DateTime.now().add(const Duration(days: 365)),
+  onDateChanged: (date) => startDate = date,
+)
+```
+
+### Picker Only
+
+Turn off typing so the date can only be chosen from the calendar.
+
+```dart
+HuxDateInput(
+  label: 'Delivery date',
+  allowManualInput: false,
+  onDateChanged: (date) => deliveryDate = date,
+)
+```
+
+### With Validation
+
+```dart
+HuxDateInput(
+  label: 'Birth date',
+  validator: (date) {
+    if (date == null) return 'Enter a valid date';
+    if (date.isAfter(DateTime.now())) return 'Date cannot be in the future';
+    return null;
+  },
+)
+```
+
+Errors show as the user types, with or without a `Form`. Inside a `Form`, `Form.validate()` checks the field too.
+
+## Properties
+
+### Core Properties
+- `label` - Optional label displayed above the field
+- `hint` - Placeholder text (default: `MM/DD/YYYY`)
+- `initialDate` - Date shown when the field is first built
+- `controller` - TextEditingController for the field text
+- `focusNode` - FocusNode for managing focus
+- `onDateChanged` - Called with the parsed date whenever it changes, or `null` when the text isn't a valid date
+- `onDateSubmitted` - Called when the user submits the field
+
+### Date Properties
+- `format` - Date format for display and parsing (default: `DateFormat('MM/dd/yyyy')`). Also supports `dd/MM/yyyy`, `yyyy-MM-dd` and `MM-dd-yyyy`
+- `firstDate` - Earliest date the calendar allows (default: 1900)
+- `lastDate` - Latest date the calendar allows (default: 2100)
+
+### Validation Properties
+- `validator` - Receives the parsed date (or `null`) and returns error text or null
+- `autovalidateMode` - When to run the validator (default: `AutovalidateMode.onUserInteraction`)
+- `errorText` - Custom error message
+- `helperText` - Helper text displayed below the field
+
+### Behavior Properties
+- `isDisabled` - Disables the field and the calendar button (default: false). Replaces the deprecated `enabled`.
+- `readOnly` - Keeps normal styling but blocks changes and hides the calendar button (default: false)
+- `allowManualInput` - Whether the date can be typed (default: true)
+- `showCalendarIcon` - Whether to show the calendar button (default: true)
+- `width` - Fixed width; the field fills its parent when null
+
+## Related Components
+
+- [HuxInput](/components/input) - The text field HuxDateInput is built on
+- [HuxDatePicker](/components/date-picker) - The calendar on its own
+- [HuxTimeInput](/components/time-input) - The same kind of field for times

@@ -9,11 +9,11 @@ Before installing Hux UI, ensure your development environment meets these requir
 
 <AccordionGroup>
   <Accordion title="Flutter SDK" icon="mobile">
-    Flutter **3.22.0** or higher
+    Flutter **3.27.0** or higher
   </Accordion>
   
   <Accordion title="Dart SDK" icon="code">
-    Dart **3.4.0** or higher (included with Flutter)
+    Dart **3.6.0** or higher (included with Flutter)
   </Accordion>
   
   <Accordion title="Platform Support" icon="desktop">
@@ -66,6 +66,8 @@ import 'package:hux/hux.dart';
 ```
 
 This single import gives you access to all Hux UI components and utilities.
+
+It also gives you the [Lucide](https://lucide.dev) icon set as `LucideIcons`, for example `LucideIcons.calendar`. For other stroke weights, add `lucide_icons_flutter` to your own `pubspec.yaml`, import a weight library such as `package:lucide_icons_flutter/lucide_icons_300.dart`, and use `LucideIcons300.calendar`.
 
 ### 2. Configure Themes
 

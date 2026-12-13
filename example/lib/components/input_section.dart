@@ -91,6 +91,32 @@ class _InputSectionState extends State<InputSection> {
                 ),
                 const SizedBox(height: 16),
 
+                // Read-only and length-limited inputs
+                Center(
+                  child: SizedBox(
+                    width: inputWidth,
+                    child: const HuxInput(
+                      label: 'Workspace URL',
+                      initialValue: 'hux.app/acme',
+                      helperText: 'Read-only: select and copy, but not edit',
+                      prefixIcon: Icon(LucideIcons.link),
+                      readOnly: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: SizedBox(
+                    width: inputWidth,
+                    child: const HuxInput(
+                      label: 'Username',
+                      hint: 'Up to 20 characters',
+                      maxLength: 20,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
                 // Date Input Example
                 Center(
                   child: SizedBox(

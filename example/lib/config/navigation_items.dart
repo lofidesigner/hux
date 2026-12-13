@@ -39,6 +39,11 @@ class NavigationItems {
       icon: LucideIcons.menu,
     ),
     HuxSidebarItemData(
+      id: 'menu-item',
+      label: 'Menu Item',
+      icon: LucideIcons.listChecks,
+    ),
+    HuxSidebarItemData(
       id: 'checkbox',
       label: 'Checkbox',
       icon: LucideIcons.checkSquare,

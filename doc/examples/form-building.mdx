@@ -11,11 +11,14 @@ Learn how to build robust forms using Hux UI components with proper validation, 
 
 Hux UI provides several components for building forms:
 
-- **HuxInput** - Text input with validation and consistent styling
-- **HuxDateInput** - Date input with automatic formatting and calendar picker
-- **HuxCheckbox** - Interactive checkbox for boolean inputs
-- **HuxSwitch** - Toggle switch for binary choices
+- **HuxInput** and **HuxTextarea** - Text fields with validation and consistent styling
+- **HuxDateInput** and **HuxTimeInput** - Date and time fields with formatting and pickers
+- **HuxDropdown** - Select one option, with a label and validation
+- **HuxOtpInput** - One-time codes
+- **HuxCheckboxFormField**, **HuxSwitchFormField** and **HuxSliderFormField** - Checkbox, switch and slider that validate and save with the form
 - **HuxButton** - Form submission and action buttons
+
+Every one of them takes part in `Form.validate()`, so a single call checks the whole form.
 
 ## Basic Form Example
 
@@ -57,6 +60,81 @@ Form(
   ),
 )
 ```
+
+## Booking Form Example
+
+This form uses each kind of field. `validate()` shows every error at once, and `save()` collects the values through each field's `onSaved`.
+
+```dart
+final _formKey = GlobalKey<FormState>();
+String? _room;
+TimeOfDay? _time;
+double _duration = 30;
+bool _reminder = true;
+
+Form(
+  key: _formKey,
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      HuxDropdown<String>(
+        label: 'Room',
+        placeholder: 'Choose a room',
+        value: _room,
+        items: const [
+          HuxDropdownItem(value: 'Atlas', child: Text('Atlas')),
+          HuxDropdownItem(value: 'Cosmos', child: Text('Cosmos')),
+        ],
+        validator: (value) => value == null ? 'Choose a room' : null,
+        onChanged: (value) => setState(() => _room = value),
+      ),
+      const SizedBox(height: HuxSpacing.lg),
+      HuxTimeInput(
+        label: 'Start time',
+        onTimeChanged: (time) => _time = time,
+        validator: (time) => time == null ? 'Enter a start time' : null,
+      ),
+      const SizedBox(height: HuxSpacing.lg),
+      HuxSliderFormField(
+        label: 'Duration (minutes)',
+        initialValue: _duration,
+        min: 15,
+        max: 120,
+        divisions: 7,
+        showValue: true,
+        onSaved: (value) => _duration = value ?? _duration,
+      ),
+      const SizedBox(height: HuxSpacing.lg),
+      HuxSwitchFormField(
+        label: 'Send me a reminder',
+        initialValue: _reminder,
+        onSaved: (value) => _reminder = value ?? false,
+      ),
+      const SizedBox(height: HuxSpacing.md),
+      HuxCheckboxFormField(
+        label: 'I agree to the room rules',
+        validator: (value) => value == true ? null : 'You need to agree first',
+      ),
+      const SizedBox(height: HuxSpacing.xl),
+      HuxButton(
+        onPressed: () {
+          if (_formKey.currentState!.validate()) {
+            _formKey.currentState!.save();
+            // Book the room
+          }
+        },
+        child: const Text('Book room'),
+      ),
+    ],
+  ),
+)
+```
+
+You can try this form in the example app's **Forms** section.
+
+## When Errors Appear
+
+Most Hux fields show errors when the form is validated, which keeps a fresh form free of red text. To validate as the user goes, pass `autovalidateMode: AutovalidateMode.onUserInteraction` to a field, or to the `Form` to apply it to all of them. `HuxDateInput` and `HuxOtpInput` already default to validating as the user types.
 
 <Note>
   For more detailed examples, see the [Basic Usage](/examples/basic-usage) page and the [full example app](https://github.com/lofidesigner/hux/tree/main/example).

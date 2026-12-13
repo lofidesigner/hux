@@ -11,7 +11,7 @@
 - **Form fields**: `HuxCheckboxFormField`, `HuxSwitchFormField` and `HuxSliderFormField` validate and save with a `Form`
 - **HuxField**: `HuxField`, `HuxFieldLabel`, `HuxFieldMessage` and `HuxFieldStyle` building blocks, now shared by every Hux text field
 - **HuxMenuItem**: The shared row for menus and option lists, for building custom menus that match Hux
-- **HuxInput**: `initialValue`, `autofocus`, `maxLength`, `onTap`, `readOnly` and `height` (fixed 40px by default, `null` to fit content). Thanks to Saw Htet Naing (#33)
+- **HuxInput**: `initialValue`, `autofocus`, `maxLength`, `onTap`, `readOnly` and `height`, which is a fixed 40px by default or `null` to fit content (contributed by [@sAw-hTet-nAing](https://github.com/sAw-hTet-nAing) in [#33](https://github.com/lofidesigner/hux/pull/33))
 - **HuxTextarea**: `focusNode`, `readOnly`, `autofocus`, `inputFormatters` and `autovalidateMode`
 - **HuxDateInput**: `focusNode` and `readOnly`
 - **HuxOtpInput**: Validation through `Form`, and `autovalidateMode`
@@ -24,7 +24,7 @@
 - **`isDisabled`**: `HuxInput`, `HuxTextarea`, `HuxDateInput`, `HuxOtpInput`, `HuxDropdown` and `HuxContextMenu` now take `isDisabled`, like the other Hux controls
 - **Time picker**: Choosing an hour now moves on to the minutes instead of closing the picker; choosing a minute returns the full time. The hour and minute lists open scrolled to the current value
 - **Warning colours**: Light-mode warning text uses a darker amber that meets WCAG AA contrast, and alerts and snackbars use the new warning tokens
-- **Input layout**: Helper and error text no longer squeeze the field; inputs keep a consistent 40px height. Thanks to Saw Htet Naing (#33)
+- **Input layout**: Helper and error text no longer squeeze the field; inputs keep a consistent 40px height (contributed by [@sAw-hTet-nAing](https://github.com/sAw-hTet-nAing) in [#33](https://github.com/lofidesigner/hux/pull/33))
 - **Minimum versions**: Dart 3.6 and Flutter 3.27, which Hux already relied on for the `Color` API
 - **Dependencies**: `cristalyse` ^2.1.0 and `lucide_icons_flutter` ^4.0.5. Regular icons such as `LucideIcons.activity` are unchanged; weight variants moved to their own classes, so `LucideIcons.activity300` becomes `LucideIcons300.activity` from `package:lucide_icons_flutter/lucide_icons_300.dart`
 

@@ -72,6 +72,7 @@ HuxTextarea(
 - `label` - Optional field label text displayed above the textarea
 - `hint` - Placeholder text displayed inside the textarea when empty
 - `controller` - TextEditingController for managing input state
+- `focusNode` - FocusNode for managing focus yourself
 - `onChanged` - Callback triggered when the textarea value changes
 - `onSubmitted` - Callback triggered when the user submits the textarea
 
@@ -79,13 +80,17 @@ HuxTextarea(
 - `validator` - Form validation function that returns error text or null
 - `errorText` - Custom error message (overrides validator output)
 - `helperText` - Helper text displayed below the textarea
+- `autovalidateMode` - When to run the validator (default: `AutovalidateMode.disabled`, so errors show when the enclosing `Form` is validated)
 
 ### Behavior Properties
 - `isDisabled` - Disables the textarea (default: false). Replaces the deprecated `enabled`.
+- `readOnly` - Shows the text and lets it be selected, but not edited (default: false)
+- `autofocus` - Focuses the textarea when it first appears (default: false)
 - `minLines` - Minimum number of text lines (default: 3)
 - `maxLines` - Maximum number of text lines (default: 6)
 - `maxLength` - Maximum character length
 - `showCharacterCount` - Whether to show character count when maxLength is set (default: false)
+- `inputFormatters` - Formatters that restrict or reshape what the user types
 - `keyboardType` - Type of keyboard to display
 - `textInputAction` - Action button for the keyboard
 
