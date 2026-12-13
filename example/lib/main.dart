@@ -90,31 +90,20 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return HuxCommandShortcuts.wrapper(
-      commands: GlobalCommands.getCommands(
-        context,
-        _toggleTheme,
-        () => GlobalCommands.showSettingsBottomSheet(context),
-        () => GlobalCommands.showActionSheet(context),
+    return MaterialApp(
+      title: 'Hux UI Demo',
+      theme: HuxTheme.lightTheme,
+      darkTheme: HuxTheme.darkTheme,
+      themeMode: _themeMode,
+      // Stop at the ends instead of bouncing, as desktop apps usually do
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        physics: const ClampingScrollPhysics(),
       ),
-      onCommandSelected: (command) {
-        command.onExecute();
-      },
-      child: MaterialApp(
-        title: 'Hux UI Demo',
-        theme: HuxTheme.lightTheme,
-        darkTheme: HuxTheme.darkTheme,
+      home: MyHomePage(
         themeMode: _themeMode,
-        // Stop at the ends instead of bouncing, as desktop apps usually do
-        scrollBehavior: const MaterialScrollBehavior().copyWith(
-          physics: const ClampingScrollPhysics(),
-        ),
-        home: MyHomePage(
-          themeMode: _themeMode,
-          onThemeToggle: _toggleTheme,
-        ),
-        debugShowCheckedModeBanner: false,
+        onThemeToggle: _toggleTheme,
       ),
+      debugShowCheckedModeBanner: false,
     );
   }
 }
@@ -180,6 +169,41 @@ class _MyHomePageState extends State<MyHomePage> {
   final _formsKey = GlobalKey();
 
   String? _selectedItemId;
+  String _sidebarQuery = '';
+
+  /// Sidebar items whose label matches the search query.
+  List<HuxSidebarItemData> get _visibleItems {
+    final query = _sidebarQuery.trim().toLowerCase();
+    if (query.isEmpty) return NavigationItems.items;
+    return NavigationItems.items
+        .where((item) => item.label.toLowerCase().contains(query))
+        .toList();
+  }
+
+  /// Jumps to the first match when Enter is pressed in the search field.
+  void _onSidebarSearchSubmitted(String _) {
+    final matches = _visibleItems;
+    if (matches.isNotEmpty) _onSidebarItemSelected(matches.first.id);
+  }
+
+  /// App commands plus one "go to" command per component section.
+  List<HuxCommandItem> _paletteCommands(BuildContext context) => [
+        ...GlobalCommands.getCommands(
+          context,
+          widget.onThemeToggle,
+          () => GlobalCommands.showSettingsBottomSheet(context),
+          () => GlobalCommands.showActionSheet(context),
+        ),
+        for (final item in NavigationItems.items)
+          HuxCommandItem(
+            id: 'go-to-${item.id}',
+            label: item.label,
+            description: 'Go to the ${item.label} section',
+            icon: item.icon,
+            category: 'Components',
+            onExecute: () => _onSidebarItemSelected(item.id),
+          ),
+      ];
 
   @override
   void dispose() {
@@ -375,7 +399,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   child: FocusScope(
                     node: _sidebarScopeNode,
                     child: HuxSidebar(
-                      items: NavigationItems.items,
+                      items: _visibleItems,
                       selectedItemId: _selectedItemId,
                       onItemSelected: (itemId) {
                         _onSidebarItemSelected(itemId);
@@ -385,6 +409,9 @@ class _MyHomePageState extends State<MyHomePage> {
                         themeMode: widget.themeMode,
                         onThemeToggle: widget.onThemeToggle,
                         selectedTheme: _selectedTheme,
+                        onSearchChanged: (query) =>
+                            setState(() => _sidebarQuery = query),
+                        onSearchSubmitted: _onSidebarSearchSubmitted,
                         onThemeChanged: (theme) {
                           setState(() {
                             _selectedTheme = theme;
@@ -435,13 +462,16 @@ class _MyHomePageState extends State<MyHomePage> {
                     FocusScope(
                       node: _sidebarScopeNode,
                       child: HuxSidebar(
-                        items: NavigationItems.items,
+                        items: _visibleItems,
                         selectedItemId: _selectedItemId,
                         onItemSelected: _onSidebarItemSelected,
                         header: SidebarHeader(
                           themeMode: widget.themeMode,
                           onThemeToggle: widget.onThemeToggle,
                           selectedTheme: _selectedTheme,
+                          onSearchChanged: (query) =>
+                              setState(() => _sidebarQuery = query),
+                          onSearchSubmitted: _onSidebarSearchSubmitted,
                           onThemeChanged: (theme) {
                             setState(() {
                               _selectedTheme = theme;
@@ -654,16 +684,26 @@ class _MyHomePageState extends State<MyHomePage> {
 
     // A colour preset restyles the whole app through HuxThemeData, so every
     // component follows it, not only the ones given a primaryColor
-    if (_selectedTheme == 'default') return page;
     final theme = Theme.of(context);
-    return Theme(
-      data: theme.copyWith(
-        extensions: [
-          ...theme.extensions.values.where((e) => e is! HuxThemeData),
-          HuxThemeData(primary: HuxColors.getPresetColor(_selectedTheme)),
-        ],
-      ),
-      child: page,
+    final themedPage = _selectedTheme == 'default'
+        ? page
+        : Theme(
+            data: theme.copyWith(
+              extensions: [
+                ...theme.extensions.values.where((e) => e is! HuxThemeData),
+                HuxThemeData(
+                  primary: HuxColors.getPresetColor(_selectedTheme),
+                ),
+              ],
+            ),
+            child: page,
+          );
+
+    // CMD+K (Ctrl+K elsewhere) opens the palette from anywhere on the page
+    return HuxCommandShortcuts.wrapper(
+      commands: _paletteCommands(context),
+      placeholder: 'Search components or commands...',
+      child: themedPage,
     );
   }
 
