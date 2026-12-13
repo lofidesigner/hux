@@ -60,7 +60,8 @@ class HuxAlert extends StatelessWidget {
           color: _getBorderColor(context),
           width: 1, // Consistent with Hux border width
         ),
-        borderRadius: BorderRadius.circular(HuxRadius.xl), // Consistent with Hux cards
+        borderRadius:
+            BorderRadius.circular(HuxRadius.xl), // Consistent with Hux cards
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -49,7 +49,8 @@ class HuxBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: customColor ?? _getBackgroundColor(context),
-        borderRadius: BorderRadius.circular(HuxRadius.lg), // Consistent with Hux design
+        borderRadius:
+            BorderRadius.circular(HuxRadius.lg), // Consistent with Hux design
         border: Border.all(
           color: _getBorderColor(context),
           width: 1,
