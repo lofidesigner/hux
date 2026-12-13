@@ -156,8 +156,8 @@ final commands = [
 ## Keyboard Navigation
 
 - **`CMD+K` / `Ctrl+K`**: Open command palette
-- **`↑` / `↓`**: Navigate through commands
-- **`Enter`**: Execute selected command
+- **`↑` / `↓`**: Navigate through commands. Long lists scroll to keep the highlighted command in view, and the highlight wraps from the last command to the first
+- **`Enter`**: Execute selected command. The palette closes first, so commands can open dialogs or sheets of their own
 - **`Escape`**: Close command palette
 - **Type**: Filter commands by name
 
@@ -273,5 +273,5 @@ Utility class for global keyboard shortcuts.
 
 #### Methods
 
-- `wrapper()` - Wraps your app to provide global shortcuts
-- `handleKeyEvent()` - Returns a key event handler for custom integration
+- `wrapper()` - Wraps your app so CMD+K / Ctrl+K opens the palette from anywhere, even when nothing has focus. Place it around `MaterialApp` or inside it
+- `handleKeyEvent()` - Returns a key event handler for custom integration. Its `context` must be inside `MaterialApp`, and it only runs while its listener has focus
