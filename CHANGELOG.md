@@ -26,6 +26,7 @@
 - **Warning colours**: Light-mode warning text uses a darker amber that meets WCAG AA contrast, and alerts and snackbars use the new warning tokens
 - **Input layout**: Helper and error text no longer squeeze the field; inputs keep a consistent 40px height. Thanks to Saw Htet Naing (#33)
 - **Minimum versions**: Dart 3.6 and Flutter 3.27, which Hux already relied on for the `Color` API
+- **Dependencies**: `cristalyse` ^2.1.0 and `lucide_icons_flutter` ^4.0.5. Regular icons such as `LucideIcons.activity` are unchanged; weight variants moved to their own classes, so `LucideIcons.activity300` becomes `LucideIcons300.activity` from `package:lucide_icons_flutter/lucide_icons_300.dart`
 
 ### Deprecated
 
